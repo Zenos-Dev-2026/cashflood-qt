@@ -1,0 +1,9 @@
+# Fins de ligne normalisées : le dépôt est utilisé sous Windows et Linux
+* text=auto eol=lf
+*.bat text eol=crlf
+
+# Fichiers binaires
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary

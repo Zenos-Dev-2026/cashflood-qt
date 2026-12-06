@@ -1,0 +1,49 @@
+# Dossiers de compilation Qt Creator
+build-*/
+debug/
+release/
+Debug/
+Release/
+
+# Fichiers générés par qmake / moc / uic / rcc
+Makefile*
+*.qmake.stash
+.qmake.cache
+moc_*
+ui_*.h
+qrc_*.cpp
+*.moc
+
+# Objets, exécutables, bibliothèques
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.a
+*.lib
+*.pdb
+*.ilk
+
+# Réglages personnels de Qt Creator (propres à chaque machine)
+*.pro.user
+*.pro.user.*
+*.autosave
+CMakeLists.txt.user*
+
+# Base de données locale (jamais versionnée)
+*.db
+*.sqlite
+
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Archive de rendu
+Groupe_*.zip
+Groupe_*.rar
