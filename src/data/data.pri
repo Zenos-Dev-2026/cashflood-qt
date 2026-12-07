@@ -3,7 +3,20 @@
 # Ajouter une ligne par classe, par exemple :
 #   HEADERS += $$PWD/compte.h
 #   SOURCES += $$PWD/compte.cpp
-
-HEADERS +=
-
-SOURCES +=
+QT +=sql
+HEADERS += \
+    $$PWD/budgetrepository.h \
+    $$PWD/categorierepository.h \
+    $$PWD/compterepository.h \
+    $$PWD/databasemanager.h \
+    $$PWD/irepository.h \
+    $$PWD/sqlrepository.h \
+    $$PWD/transactionrepository.h
+SOURCES += \
+        $$PWD/budgetrepository.cpp \
+        $$PWD/categorierepository.cpp \
+        $$PWD/compterepository.cpp \
+        $$PWD/databasemanager.cpp \
+        $$PWD/transactionrepository.cpp
+INCLUDEPATH += $$PWD/.. \
+               $$PWD
