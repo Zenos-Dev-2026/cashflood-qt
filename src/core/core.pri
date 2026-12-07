@@ -4,6 +4,8 @@
 #   HEADERS += $$PWD/compte.h
 #   SOURCES += $$PWD/compte.cpp
 
-HEADERS +=
+HEADERS += \
+    $$PWD/entite.h \
+    $$PWD/types.h
 
 SOURCES +=

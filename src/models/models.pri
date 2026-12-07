@@ -4,6 +4,16 @@
 #   HEADERS += $$PWD/compte.h
 #   SOURCES += $$PWD/compte.cpp
 
-HEADERS +=
+SOURCES += \
+    $$PWD/compte.cpp \
+    $$PWD/depense.cpp \
+    $$PWD/revenu.cpp \
+    $$PWD/transaction.cpp \
+    $$PWD/transactionfactory.cpp
 
-SOURCES +=
+HEADERS += \
+    $$PWD/compte.h \
+    $$PWD/depense.h \
+    $$PWD/revenu.h \
+    $$PWD/transaction.h \
+    $$PWD/transactionfactory.h
