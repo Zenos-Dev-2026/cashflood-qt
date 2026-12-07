@@ -7,3 +7,16 @@
 HEADERS +=
 
 SOURCES +=
+
+# Partie C — catégories, budgets et recherche
+INCLUDEPATH += $$PWD
+
+HEADERS += \
+    $$PWD/budget.h \
+    $$PWD/categorie.h \
+    $$PWD/filtretransaction.h
+
+SOURCES += \
+    $$PWD/budget.cpp \
+    $$PWD/categorie.cpp \
+    $$PWD/filtretransaction.cpp
