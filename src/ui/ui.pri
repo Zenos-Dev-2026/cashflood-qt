@@ -5,7 +5,18 @@
 #   SOURCES += $$PWD/pages/pagecomptes.cpp
 
 HEADERS += \
-    $$PWD/mainwindow.h
+    $$PWD/mainwindow.h \
+    $$PWD/pagebase.h \
+    $$PWD/dialogs/dialoguebase.h \
+    $$PWD/dialogs/dialoguecompte.h \
+    $$PWD/dialogs/dialoguetransaction.h \
+    $$PWD/pages/pagecomptes.h \
+    $$PWD/pages/pagetransactions.h
 
 SOURCES += \
-    $$PWD/mainwindow.cpp
+    $$PWD/mainwindow.cpp \
+    $$PWD/dialogs/dialoguebase.cpp \
+    $$PWD/dialogs/dialoguecompte.cpp \
+    $$PWD/dialogs/dialoguetransaction.cpp \
+    $$PWD/pages/pagecomptes.cpp \
+    $$PWD/pages/pagetransactions.cpp
