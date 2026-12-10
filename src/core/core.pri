@@ -10,6 +10,7 @@ HEADERS += \
     $$PWD/exceptions.h \
     $$PWD/types.h \
     $$PWD/validationexception.h \
+    $$PWD/exportexception.h \
     $$PWD/entite.h \
     $$PWD/entiteintrouvableexception.h
 INCLUDEPATH += $$PWD
