@@ -117,6 +117,9 @@ private slots:
 
     // Import CSV
     void allerRetourCsv();
+    void allerRetourLibelleMultiligne();
+    void importNumeroLigneApresMultiligne();
+    void importGuillemetNonFerme();
     void importSansEntete();
     void importFormatsTolerants();
     void importLignesVidesIgnorees();
@@ -195,6 +198,7 @@ void TestExport::protegerChamp_data()
     QTest::newRow("point-virgule") << "a;b" << "\"a;b\"";
     QTest::newRow("guillemet") << "dit \"ok\"" << "\"dit \"\"ok\"\"\"";
     QTest::newRow("retour ligne") << "l1\nl2" << "\"l1\nl2\"";
+    QTest::newRow("retour chariot") << "l1\rl2" << "\"l1\rl2\"";
 }
 
 void TestExport::protegerChamp()
@@ -350,6 +354,54 @@ void TestExport::allerRetourCsv()
     QVERIFY2(importeur.lire(fichier), qPrintable(importeur.erreurs().join(QLatin1Char('\n'))));
     QVERIFY(importeur.erreurs().isEmpty());
     comparerLignes(importeur.lignes(), jeuDeTest());
+}
+
+void TestExport::allerRetourLibelleMultiligne()
+{
+    QVector<LigneExport> lignes = jeuDeTest();
+    lignes.insert(1, ligne(QDate(2026, 1, 20), QStringLiteral("Facture SBEE\nrappel ; \"urgent\"\n"),
+                           QStringLiteral("Banque"), QStringLiteral("Transport"),
+                           TypeTransaction::Depense, 18000));
+
+    const QString fichier = chemin(QStringLiteral("multiligne.csv"));
+    CsvExporter().exporter(lignes, fichier);
+
+    ImporteurCsv importeur(comptesConnus(), categoriesConnues());
+    QVERIFY2(importeur.lire(fichier), qPrintable(importeur.erreurs().join(QLatin1Char('\n'))));
+    // trimmed() retire le saut de ligne final du libelle : seul l'interieur est conserve.
+    lignes[1].libelle = lignes.at(1).libelle.trimmed();
+    comparerLignes(importeur.lignes(), lignes);
+}
+
+void TestExport::importNumeroLigneApresMultiligne()
+{
+    // L'enregistrement 2 occupe les lignes 2 a 4 : l'erreur suivante est en ligne 5.
+    const QString fichier = chemin(QStringLiteral("numero-ligne.csv"));
+    ecrireUtf8(fichier, QStringLiteral("date;libelle;compte;categorie;type;montant\r\n"
+                                       "2026-01-01;\"a\r\nb\r\nc\";MoMo;Transport;Depense;100\r\n"
+                                       "2026-01-02;KO;Inconnu;Transport;Depense;100\r\n"));
+
+    ImporteurCsv importeur(comptesConnus(), categoriesConnues());
+    QVERIFY(!importeur.lire(fichier));
+    QCOMPARE(importeur.erreurs().size(), 1);
+    QVERIFY2(importeur.erreurs().first().startsWith(QStringLiteral("Ligne 5 : ")),
+             qPrintable(importeur.erreurs().first()));
+}
+
+void TestExport::importGuillemetNonFerme()
+{
+    // Un guillemet jamais referme avale la suite du fichier : l'import est refuse.
+    const QString fichier = chemin(QStringLiteral("guillemet.csv"));
+    ecrireUtf8(fichier, QStringLiteral("date;libelle;compte;categorie;type;montant\n"
+                                       "2026-01-01;\"Pain;MoMo;Alimentation;Depense;100\n"
+                                       "2026-01-02;Bus;MoMo;Transport;Depense;300\n"));
+
+    ImporteurCsv importeur(comptesConnus(), categoriesConnues());
+    QVERIFY(!importeur.lire(fichier));
+    QVERIFY(importeur.lignes().isEmpty());
+    QCOMPARE(importeur.erreurs().size(), 1);
+    QVERIFY2(importeur.erreurs().first().startsWith(QStringLiteral("Ligne 2 : ")),
+             qPrintable(importeur.erreurs().first()));
 }
 
 void TestExport::importSansEntete()

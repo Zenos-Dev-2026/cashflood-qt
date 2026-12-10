@@ -16,7 +16,7 @@ QStringList CsvExporter::colonnes()
 QString CsvExporter::proteger(const QString &champ)
 {
     if (!champ.contains(QLatin1Char(';')) && !champ.contains(QLatin1Char('"'))
-            && !champ.contains(QLatin1Char('\n'))) {
+            && !champ.contains(QLatin1Char('\n')) && !champ.contains(QLatin1Char('\r'))) {
         return champ;
     }
     QString protege = champ;

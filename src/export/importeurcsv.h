@@ -38,6 +38,12 @@ public:
 private:
     /** @brief Decoupe une ligne CSV en champs, en respectant les guillemets. */
     static QStringList decouper(const QString &ligne);
+    /**
+     * @brief Extrait l'enregistrement qui commence a @p pos : il s'arrete au premier
+     * saut de ligne hors guillemets, donc un champ protege peut tenir sur plusieurs lignes.
+     * Avance @p pos apres l'enregistrement et @p numero du nombre de lignes consommees.
+     */
+    static QString extraireEnregistrement(const QString &contenu, int &pos, int &numero);
     void analyserLigne(const QStringList &champs, int numero);
 
     QHash<QString, int> m_comptes;

@@ -46,6 +46,27 @@ QStringList ImporteurCsv::decouper(const QString &ligne)
     return champs;
 }
 
+QString ImporteurCsv::extraireEnregistrement(const QString &contenu, int &pos, int &numero)
+{
+    const int debut = pos;
+    bool entreGuillemets = false;
+    while (pos < contenu.size()) {
+        const QChar c = contenu.at(pos);
+        if (c == QLatin1Char('"')) {
+            // Un guillemet double echappe ("") bascule deux fois : l'etat ne change pas.
+            entreGuillemets = !entreGuillemets;
+        } else if (c == QLatin1Char('\n')) {
+            ++numero;
+            if (!entreGuillemets) {
+                ++pos;
+                return contenu.mid(debut, pos - 1 - debut);
+            }
+        }
+        ++pos;
+    }
+    return contenu.mid(debut);
+}
+
 bool ImporteurCsv::lire(const QString &chemin)
 {
     m_lignes.clear();
@@ -59,22 +80,27 @@ bool ImporteurCsv::lire(const QString &chemin)
     QTextStream flux(&fichier);
     flux.setCodec("UTF-8");   // le BOM eventuel est retire automatiquement
 
-    int numero = 0;
+    QString contenu = flux.readAll();
+    contenu.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+    contenu.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+
     bool enteteLue = false;
-    while (!flux.atEnd()) {
-        const QString ligne = flux.readLine();
-        ++numero;
-        if (ligne.trimmed().isEmpty()) {
+    int numero = 1;   // ligne physique ou commence l'enregistrement courant
+    int pos = 0;
+    while (pos < contenu.size()) {
+        const int debut = numero;
+        const QString enregistrement = extraireEnregistrement(contenu, pos, numero);
+        if (enregistrement.trimmed().isEmpty()) {
             continue;
         }
-        const QStringList champs = decouper(ligne);
+        const QStringList champs = decouper(enregistrement);
         if (!enteteLue) {
             enteteLue = true;
             if (champs.first().trimmed().toLower() == QStringLiteral("date")) {
                 continue;   // ligne d'en-tete
             }
         }
-        analyserLigne(champs, numero);
+        analyserLigne(champs, debut);
     }
 
     if (m_lignes.isEmpty() && m_erreurs.isEmpty()) {
