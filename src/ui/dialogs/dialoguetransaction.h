@@ -1,6 +1,7 @@
 #ifndef DIALOGUETRANSACTION_H
 #define DIALOGUETRANSACTION_H
 
+#include "models/categorie.h"
 #include "core/types.h"
 #include "models/compte.h"
 #include "models/transaction.h"
@@ -32,6 +33,12 @@ public:
     explicit DialogueTransaction(const QVector<ComptePtr> &comptes,
                                  QWidget *parent = nullptr);
 
+    /**
+     * @brief Fournit les categories enregistrees. Seules celles dont la nature
+     * correspond au type choisi (Revenu ou Depense) sont proposees.
+     */
+    void definirCategories(const QVector<std::shared_ptr<Categorie>> &categories);
+
     /** @brief Pre-remplit le dialogue pour modifier une transaction. */
     void charger(const TransactionPtr &transaction);
 
@@ -47,6 +54,10 @@ protected:
     bool valider() override;
 
 private:
+    /** @brief Remplit la liste des categories selon le type selectionne. */
+    void remplirCategories();
+
+    QVector<std::shared_ptr<Categorie>> m_categories;
     QComboBox *m_type;
     QComboBox *m_compte;
     QComboBox *m_categorie;

@@ -28,13 +28,10 @@ DialogueTransaction::DialogueTransaction(const QVector<ComptePtr> &comptes,
         }
     }
 
-    // Liste provisoire : les categories seront fournies par le service
-    // de gestion des categories (role C). En attendant, elles sont figees
-    // ici pour que la transaction reste valide.
-    m_categorie->addItem(tr("Alimentation"), 1);
-    m_categorie->addItem(tr("Transport"), 2);
-    m_categorie->addItem(tr("Salaire"), 3);
-    m_categorie->addItem(tr("Autre"), 4);
+    // Les categories sont fournies par definirCategories() (service de C) ;
+    // la liste suit le type choisi.
+    connect(m_type, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
+            this, [this](int) { remplirCategories(); });
 
     m_montant->setRange(0, 2000000000);
     m_montant->setSingleStep(500);
@@ -54,6 +51,31 @@ DialogueTransaction::DialogueTransaction(const QVector<ComptePtr> &comptes,
     m_contenu->addLayout(formulaire);
 
     resize(420, 240);
+}
+
+void DialogueTransaction::definirCategories(const QVector<std::shared_ptr<Categorie>> &categories)
+{
+    m_categories = categories;
+    remplirCategories();
+}
+
+void DialogueTransaction::remplirCategories()
+{
+    const int selection = m_categorie->currentData().toInt();
+    const NatureCategorie nature = (type() == TypeTransaction::Revenu)
+            ? NatureCategorie::Revenu : NatureCategorie::Depense;
+
+    m_categorie->clear();
+    for (const std::shared_ptr<Categorie> &categorie : m_categories) {
+        if (categorie && categorie->nature() == nature) {
+            m_categorie->addItem(categorie->nom(), categorie->id());
+        }
+    }
+
+    const int index = m_categorie->findData(selection);
+    if (index >= 0) {
+        m_categorie->setCurrentIndex(index);
+    }
 }
 
 void DialogueTransaction::charger(const TransactionPtr &transaction)
@@ -110,6 +132,13 @@ bool DialogueTransaction::valider()
         QMessageBox::warning(this,
                              tr("Compte manquant"),
                              tr("Ajoutez d'abord un compte avant de saisir une transaction."));
+        return false;
+    }
+
+    if (m_categorie->currentIndex() < 0) {
+        QMessageBox::warning(this,
+                             tr("Categorie manquante"),
+                             tr("Aucune categorie ne correspond a ce type : creez-en une dans la page Categories."));
         return false;
     }
 

@@ -3,13 +3,18 @@
 #include "models/compte.h"
 #include "models/transaction.h"
 #include "models/transactionfactory.h"
+#include "models/categorie.h"
+#include "services/categorieservice.h"
 #include "services/compteservice.h"
 #include "services/transactionservice.h"
 #include "ui/dialogs/dialoguetransaction.h"
+#include "ui/widgets/panneaurecherche.h"
 
 #include <QAbstractItemView>
 #include <QHBoxLayout>
+#include <QHash>
 #include <QHeaderView>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTableWidget>
@@ -24,23 +29,28 @@ const QColor COULEUR_DEPENSE(180, 0, 0);
 
 PageTransactions::PageTransactions(CompteService *comptes,
                                    TransactionService *transactions,
+                                   CategorieService *categories,
                                    QWidget *parent)
     : PageBase(parent)
     , m_comptes(comptes)
     , m_transactions(transactions)
+    , m_categories(categories)
+    , m_recherche(new PanneauRecherche(this))
+    , m_messageFiltre(new QLabel(this))
     , m_table(new QTableWidget(this))
     , m_boutonAjouter(new QPushButton(tr("Ajouter"), this))
     , m_boutonModifier(new QPushButton(tr("Modifier"), this))
     , m_boutonSupprimer(new QPushButton(tr("Supprimer"), this))
 {
-    m_table->setColumnCount(5);
+    m_table->setColumnCount(6);
     m_table->setHorizontalHeaderLabels({tr("Date"), tr("Libelle"), tr("Compte"),
-                                        tr("Type"), tr("Montant")});
+                                        tr("Categorie"), tr("Type"), tr("Montant")});
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     m_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
+    m_table->horizontalHeader()->setSectionResizeMode(5, QHeaderView::ResizeToContents);
     m_table->verticalHeader()->setVisible(false);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -54,8 +64,13 @@ PageTransactions::PageTransactions(CompteService *comptes,
     barre->addWidget(m_boutonSupprimer);
 
     QVBoxLayout *principal = new QVBoxLayout(this);
+    principal->addWidget(m_recherche);
+    principal->addWidget(m_messageFiltre);
     principal->addLayout(barre);
     principal->addWidget(m_table);
+
+    m_messageFiltre->setStyleSheet(QStringLiteral("color: #b00000;"));
+    m_messageFiltre->hide();
 
     connect(m_boutonAjouter, &QPushButton::clicked,
             this, &PageTransactions::ajouterTransaction);
@@ -65,6 +80,8 @@ PageTransactions::PageTransactions(CompteService *comptes,
             this, &PageTransactions::supprimerTransaction);
     connect(m_table, &QTableWidget::itemSelectionChanged,
             this, &PageTransactions::mettreAJourBoutons);
+    connect(m_recherche, &PanneauRecherche::filtreChanged,
+            this, &PageTransactions::appliquerFiltre);
 
     rafraichir();
 }
@@ -76,9 +93,53 @@ QString PageTransactions::titre() const
 
 void PageTransactions::rafraichir()
 {
+    // Listes du panneau de recherche : signaux bloques pour ne pas relancer
+    // la recherche pendant le remplissage.
+    QVector<QPair<int, QString>> comptes;
+    for (const ComptePtr &compte : m_comptes->comptes()) {
+        comptes.append(qMakePair(compte->id(), compte->nom()));
+    }
+    QVector<QPair<int, QString>> categories;
+    for (const std::shared_ptr<Categorie> &categorie : m_categories->categories()) {
+        categories.append(qMakePair(categorie->id(), categorie->nom()));
+    }
+    m_recherche->blockSignals(true);
+    m_recherche->setComptes(comptes);
+    m_recherche->setCategories(categories);
+    m_recherche->blockSignals(false);
+    m_filtre = m_recherche->filtre();
+
+    remplirTable();
+}
+
+void PageTransactions::appliquerFiltre(const FiltreTransaction &filtre)
+{
+    QString erreur;
+    if (!filtre.estCoherent(&erreur)) {
+        m_messageFiltre->setText(erreur);
+        m_messageFiltre->show();
+        return;
+    }
+    m_messageFiltre->hide();
+    m_filtre = filtre;
+    remplirTable();
+}
+
+void PageTransactions::remplirTable()
+{
     const int selection = idSelectionne();
 
-    const QVector<TransactionPtr> liste = m_transactions->transactions();
+    QHash<int, QString> nomsCategories;
+    for (const std::shared_ptr<Categorie> &categorie : m_categories->categories()) {
+        nomsCategories.insert(categorie->id(), categorie->nom());
+    }
+
+    QVector<TransactionPtr> liste;
+    for (const TransactionPtr &transaction : m_transactions->transactions()) {
+        if (m_filtre.estVide() || m_filtre.correspond(*transaction)) {
+            liste.append(transaction);
+        }
+    }
     m_table->setRowCount(liste.size());
 
     for (int ligne = 0; ligne < liste.size(); ++ligne) {
@@ -96,6 +157,10 @@ void PageTransactions::rafraichir()
                          new QTableWidgetItem(compte ? compte->nom() : tr("(supprime)")));
 
         m_table->setItem(ligne, 3,
+                         new QTableWidgetItem(nomsCategories.value(transaction->categorieId(),
+                                                                   tr("(inconnue)"))));
+
+        m_table->setItem(ligne, 4,
                          new QTableWidgetItem(transaction->libelleType()));
 
         // Le signe vient du polymorphisme : Revenu renvoie +montant,
@@ -106,7 +171,7 @@ void PageTransactions::rafraichir()
             new QTableWidgetItem(tr("%1 FCFA").arg(impact));
         itemMontant->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         itemMontant->setForeground(impact < 0 ? COULEUR_DEPENSE : COULEUR_REVENU);
-        m_table->setItem(ligne, 4, itemMontant);
+        m_table->setItem(ligne, 5, itemMontant);
     }
 
     selectionnerId(selection);
@@ -125,6 +190,7 @@ void PageTransactions::ajouterTransaction()
     }
 
     DialogueTransaction dialogue(comptes, this);
+    dialogue.definirCategories(m_categories->categories());
     if (dialogue.exec() != QDialog::Accepted) {
         return;
     }
@@ -151,6 +217,7 @@ void PageTransactions::modifierTransaction()
     }
 
     DialogueTransaction dialogue(m_comptes->comptes(), this);
+    dialogue.definirCategories(m_categories->categories());
     dialogue.charger(transaction);
     if (dialogue.exec() != QDialog::Accepted) {
         return;

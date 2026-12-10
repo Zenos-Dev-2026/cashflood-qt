@@ -6,6 +6,8 @@
 
 HEADERS += \
     $$PWD/mainwindow.h \
+    $$PWD/applicationcashflood.h \
+    $$PWD/pages/pageparametres.h \
     $$PWD/pagebase.h \
     $$PWD/dialogs/dialoguebase.h \
     $$PWD/dialogs/dialoguecompte.h \
@@ -15,6 +17,8 @@ HEADERS += \
 
 SOURCES += \
     $$PWD/mainwindow.cpp \
+    $$PWD/applicationcashflood.cpp \
+    $$PWD/pages/pageparametres.cpp \
     $$PWD/dialogs/dialoguebase.cpp \
     $$PWD/dialogs/dialoguecompte.cpp \
     $$PWD/dialogs/dialoguetransaction.cpp \
@@ -25,6 +29,9 @@ SOURCES += \
 # Partie C — pages, dialogues et widgets (le bonus Qt Charts reste séparé)
 INCLUDEPATH += \
     $$PWD \
+    $$PWD/dialogs \
+    $$PWD/pages \
+    $$PWD/widgets \
     $$PWD/../core \
     $$PWD/../data \
     $$PWD/../models \
@@ -46,5 +53,4 @@ SOURCES += \
     $$PWD/widgets/cartebudget.cpp \
     $$PWD/widgets/panneaurecherche.cpp
 
-# Bonus C : tableau de bord Qt Charts. À activer par D après vérification du module
-# sur toutes les machines : include($$PWD/../bonus_c.pri)
+# Bonus C : tableau de bord Qt Charts, inclus par Cashflood.pro via src/bonus_c.pri

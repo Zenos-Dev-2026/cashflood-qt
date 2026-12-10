@@ -1,7 +1,32 @@
 #include "services/transactionservice.h"
 
+#include "core/cashfloodexception.h"
+
 #include <QObject>
 #include <algorithm>
+
+namespace {
+
+/**
+ * @brief Execute une sauvegarde et traduit les exceptions de la couche data
+ * (doublon, contrainte SQL, base indisponible) en message d'erreur.
+ * @return true si la sauvegarde a reussi.
+ */
+template <typename Action>
+bool sauvegarderSansPlanter(Action action, QString *erreur)
+{
+    try {
+        action();
+        return true;
+    } catch (const CashfloodException &exception) {
+        if (erreur) {
+            *erreur = QString::fromStdString(exception.what());
+        }
+        return false;
+    }
+}
+
+} // namespace
 
 TransactionService::TransactionService(IRepository<Transaction> *transactions,
                                        IRepository<Compte> *comptes)
@@ -150,8 +175,7 @@ bool TransactionService::ajouter(TransactionPtr transaction, QString *erreur)
         return false;
     }
 
-    m_transactions->sauvegarder(*transaction);
-    return true;
+    return sauvegarderSansPlanter([&] { m_transactions->sauvegarder(*transaction); }, erreur);
 }
 
 bool TransactionService::modifier(const TransactionPtr &transaction, QString *erreur)

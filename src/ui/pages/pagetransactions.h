@@ -3,8 +3,13 @@
 
 #include "ui/pagebase.h"
 
+#include "models/filtretransaction.h"
+
 class CompteService;
 class TransactionService;
+class CategorieService;
+class PanneauRecherche;
+class QLabel;
 class QPushButton;
 class QTableWidget;
 
@@ -22,6 +27,7 @@ class PageTransactions : public PageBase
 public:
     PageTransactions(CompteService *comptes,
                      TransactionService *transactions,
+                     CategorieService *categories,
                      QWidget *parent = nullptr);
 
     void rafraichir() override;
@@ -32,13 +38,22 @@ private slots:
     void modifierTransaction();
     void supprimerTransaction();
     void mettreAJourBoutons();
+    /** @brief Recoit le filtre du panneau de recherche et met la table a jour. */
+    void appliquerFiltre(const FiltreTransaction &filtre);
 
 private:
     int idSelectionne() const;
     void selectionnerId(int id);
+    /** @brief Remplit la table avec les transactions qui correspondent au filtre. */
+    void remplirTable();
 
     CompteService *m_comptes;
     TransactionService *m_transactions;
+    CategorieService *m_categories;
+
+    PanneauRecherche *m_recherche;
+    QLabel *m_messageFiltre;
+    FiltreTransaction m_filtre;
 
     QTableWidget *m_table;
     QPushButton *m_boutonAjouter;

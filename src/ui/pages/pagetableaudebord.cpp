@@ -31,6 +31,7 @@ using BarSeries = QBarSeries;
 using BarSetType = QBarSet;
 using BarCategoryAxis = QBarCategoryAxis;
 using ValueAxis = QValueAxis;
+using AbstractAxis = QAbstractAxis;
 #else
 using Chart = QtCharts::QChart;
 using PieSeries = QtCharts::QPieSeries;
@@ -39,6 +40,7 @@ using BarSeries = QtCharts::QBarSeries;
 using BarSetType = QtCharts::QBarSet;
 using BarCategoryAxis = QtCharts::QBarCategoryAxis;
 using ValueAxis = QtCharts::QValueAxis;
+using AbstractAxis = QtCharts::QAbstractAxis;
 #endif
 
 /** @brief Construit les deux graphiques, les cartes et le resume. */
@@ -212,8 +214,8 @@ void PageTableauDeBord::rafraichirBudgets()
     series->append(consommation);
     Chart *chart = m_vueBudgets->chart();
     chart->removeAllSeries();
-    const QList<QAbstractAxis *> anciensAxes = chart->axes();
-    for (QAbstractAxis *axe : anciensAxes) {
+    const QList<AbstractAxis *> anciensAxes = chart->axes();
+    for (AbstractAxis *axe : anciensAxes) {
         chart->removeAxis(axe);
         axe->deleteLater();
     }

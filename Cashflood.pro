@@ -2,8 +2,8 @@
 # Qt 5.12.12, qmake. Seul D modifie ce fichier : chacun ajoute ses classes dans le .pri de son dossier.
 
 QT += core gui widgets sql
-# Qt Charts (tableau de bord, bonus) : décommenter une fois le module vérifié sur les 4 machines
-# QT += charts
+# Qt Charts (tableau de bord, bonus) : ajouté automatiquement par src/bonus_c.pri
+# si le module est installé ; sinon la page est simplement absente.
 
 TARGET = Cashflood
 TEMPLATE = app
@@ -19,6 +19,7 @@ include(src/data/data.pri)
 include(src/services/services.pri)
 include(src/export/export.pri)
 include(src/ui/ui.pri)
+include(src/bonus_c.pri)
 
 SOURCES += main.cpp
 

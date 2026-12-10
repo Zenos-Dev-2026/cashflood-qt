@@ -1,15 +1,49 @@
-#include <QApplication>
-
+#include "core/cashfloodexception.h"
+#include "data/databasemanager.h"
+#include "ui/applicationcashflood.h"
 #include "ui/mainwindow.h"
+
+#include <QMessageBox>
+
+#include <exception>
+#include <memory>
+
+#include <exception>
 
 int main(int argc, char *argv[])
 {
-    QApplication application(argc, argv);
+    ApplicationCashflood application(argc, argv);
     QApplication::setApplicationName(QStringLiteral("Cashflood"));
     QApplication::setOrganizationName(QStringLiteral("Cashflood"));
 
-    MainWindow fenetre;
-    fenetre.show();
+    // La base doit etre ouverte avant de creer la fenetre : les pages
+    // chargent leurs donnees des leur construction.
+    try {
+        DatabaseManager::instance().ouvrir();
+    } catch (const CashfloodException &exception) {
+        QMessageBox::critical(nullptr, QObject::tr("Base de données indisponible"),
+                              QObject::tr("Impossible d'ouvrir la base de données :\n%1")
+                                  .arg(QString::fromStdString(exception.what())));
+        return 1;
+    }
 
-    return application.exec();
+    if (DatabaseManager::instance().baseRecreee()) {
+        QMessageBox::warning(nullptr, QObject::tr("Base de données recréée"),
+                             QObject::tr("La base de données était endommagée et a été recréée.\n"
+                                         "Une copie de l'ancienne base a été conservée :\n%1")
+                                 .arg(DatabaseManager::instance().copieSauvegarde()));
+    }
+
+    // Une exception levee pendant la construction des pages (avant la boucle
+    // d'evenements) ne passe pas par ApplicationCashflood::notify : on l'affiche ici.
+    try {
+        MainWindow fenetre;
+        fenetre.show();
+        return application.exec();
+    } catch (const std::exception &exception) {
+        QMessageBox::critical(nullptr, QObject::tr("Erreur au démarrage"),
+                              QObject::tr("L'application n'a pas pu démarrer :\n%1")
+                                  .arg(QString::fromStdString(exception.what())));
+        return 1;
+    }
 }

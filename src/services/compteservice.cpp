@@ -1,8 +1,33 @@
 #include "services/compteservice.h"
 
+#include "core/cashfloodexception.h"
+
 #include <QObject>
 #include <algorithm>
 #include <utility>
+
+namespace {
+
+/**
+ * @brief Execute une sauvegarde et traduit les exceptions de la couche data
+ * (doublon, contrainte SQL, base indisponible) en message d'erreur.
+ * @return true si la sauvegarde a reussi.
+ */
+template <typename Action>
+bool sauvegarderSansPlanter(Action action, QString *erreur)
+{
+    try {
+        action();
+        return true;
+    } catch (const CashfloodException &exception) {
+        if (erreur) {
+            *erreur = QString::fromStdString(exception.what());
+        }
+        return false;
+    }
+}
+
+} // namespace
 
 CompteService::CompteService(IRepository<Compte> *depot)
     : m_depot(depot)
@@ -55,8 +80,7 @@ bool CompteService::ajouter(const QString &nom,
         return false;
     }
 
-    m_depot->sauvegarder(*nouveau);
-    return true;
+    return sauvegarderSansPlanter([&] { m_depot->sauvegarder(*nouveau); }, erreur);
 }
 
 bool CompteService::modifier(const ComptePtr &compte, QString *erreur)
@@ -83,8 +107,7 @@ bool CompteService::modifier(const ComptePtr &compte, QString *erreur)
         return false;
     }
 
-    m_depot->sauvegarder(*compte);
-    return true;
+    return sauvegarderSansPlanter([&] { m_depot->sauvegarder(*compte); }, erreur);
 }
 
 bool CompteService::supprimer(int id)
