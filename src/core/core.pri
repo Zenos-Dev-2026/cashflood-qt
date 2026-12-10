@@ -4,6 +4,12 @@
 #   HEADERS += $$PWD/compte.h
 #   SOURCES += $$PWD/compte.cpp
 
-HEADERS +=
-
-SOURCES +=
+HEADERS += \
+    $$PWD/basededonneesexception.h \
+    $$PWD/cashfloodexception.h \
+    $$PWD/exceptions.h \
+    $$PWD/types.h \
+    $$PWD/validationexception.h \
+    $$PWD/entite.h \
+    $$PWD/entiteintrouvableexception.h
+INCLUDEPATH += $$PWD
