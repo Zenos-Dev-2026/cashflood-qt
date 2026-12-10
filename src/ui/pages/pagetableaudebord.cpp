@@ -2,6 +2,7 @@
 
 #include "cartebudget.h"
 #include "exceptions.h"
+#include "ui/theme/thememanager.h"
 
 #include <QAbstractAxis>
 #include <QBarCategoryAxis>
@@ -13,6 +14,7 @@
 #include <QDate>
 #include <QHash>
 #include <QLayoutItem>
+#include <QLegend>
 #include <QLocale>
 #include <QMessageBox>
 #include <QPainter>
@@ -75,6 +77,10 @@ PageTableauDeBord::PageTableauDeBord(BudgetService *budgets,
     principal->addWidget(m_onglets, 2);
     principal->addWidget(new QLabel(tr("Detail des budgets"), this));
     principal->addWidget(m_defilement, 1);
+
+    // Les graphiques sont dessines en code : ils suivent le theme a chaque changement.
+    connect(&ThemeManager::instance(), &ThemeManager::themeChange,
+            this, [this](Theme) { rafraichir(); });
 
     if (m_serviceBudgets) {
         connect(m_serviceBudgets, &BudgetService::donneesModifiees,
@@ -170,17 +176,22 @@ void PageTableauDeBord::rafraichirCamembert()
         }
     }
 
-    for (auto it = totaux.constBegin(); it != totaux.constEnd(); ++it) {
+    const QVector<QColor> palette = ThemeManager::instance().paletteGraphiques();
+    int rang = 0;
+    for (auto it = totaux.constBegin(); it != totaux.constEnd(); ++it, ++rang) {
         PieSlice *tranche = series->append(noms.value(it.key(), tr("Sans categorie")),
                                            static_cast<qreal>(it.value()));
         tranche->setLabelVisible(totaux.size() <= 8);
+        tranche->setLabelColor(ThemeManager::instance().couleurTexte());
         const QColor couleur = couleurs.value(it.key());
-        if (couleur.isValid()) {
-            tranche->setColor(couleur);
-        }
+        // Couleur de la categorie si elle en a une, sinon palette aux couleurs de Qt.
+        tranche->setColor(couleur.isValid() ? couleur : palette.at(rang % palette.size()));
     }
 
+    chart->setTitle(totaux.isEmpty() ? tr("Aucune depense ce mois-ci")
+                                     : tr("Depenses du mois par categorie"));
     chart->addSeries(series);
+    habillerGraphique(m_vueCamembert);
 }
 
 void PageTableauDeBord::rafraichirBudgets()
@@ -207,9 +218,8 @@ void PageTableauDeBord::rafraichirBudgets()
             }
         }
     }
-    if (depotDepasse) {
-        consommation->setColor(QColor(QStringLiteral("#c62828")));
-    }
+    consommation->setColor(depotDepasse ? QColor(QStringLiteral("#c62828"))
+                                        : QColor(ThemeManager::NEON));
 
     series->append(consommation);
     Chart *chart = m_vueBudgets->chart();
@@ -231,6 +241,25 @@ void PageTableauDeBord::rafraichirBudgets()
     axeY->setTitleText(tr("% du plafond"));
     chart->addAxis(axeY, Qt::AlignLeft);
     series->attachAxis(axeY);
+    habillerGraphique(m_vueBudgets);
+}
+
+void PageTableauDeBord::habillerGraphique(VueGraphique *vue)
+{
+    const ThemeManager &theme = ThemeManager::instance();
+    Chart *chart = vue->chart();
+    chart->setBackgroundBrush(theme.couleurSurface());
+    chart->setTitleBrush(theme.couleurTexte());
+    chart->legend()->setLabelColor(theme.couleurTexte());
+    vue->setBackgroundBrush(theme.couleurSurface());
+
+    const QList<AbstractAxis *> axes = chart->axes();
+    for (AbstractAxis *axe : axes) {
+        axe->setLabelsColor(theme.couleurTexte());
+        axe->setTitleBrush(theme.couleurTexte());
+        axe->setGridLineColor(theme.couleurGrille());
+        axe->setLinePenColor(theme.couleurGrille());
+    }
 }
 
 void PageTableauDeBord::rafraichirCartes()

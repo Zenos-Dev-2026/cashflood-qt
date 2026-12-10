@@ -3,8 +3,10 @@
 
 #include "ui/pagebase.h"
 
+class QComboBox;
+
 /**
- * @brief Page Parametres : reinitialisation de toutes les donnees.
+ * @brief Page Parametres : apparence (theme) et reinitialisation des donnees.
  *
  * La reinitialisation vide la base puis remet les categories par defaut
  * (DatabaseManager::reinitialiserDonnees). Elle demande deux confirmations,
@@ -26,6 +28,11 @@ signals:
 
 private slots:
     void reinitialiser();
+    /** @brief Applique le theme choisi dans la liste (Clair ou Sombre). */
+    void changerTheme(int index);
+
+private:
+    QComboBox *m_theme;
 };
 
 #endif // PAGEPARAMETRES_H

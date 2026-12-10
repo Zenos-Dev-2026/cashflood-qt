@@ -56,6 +56,9 @@ private:
     /** @brief Reconstruit la liste des cartes de budget. */
     void rafraichirCartes();
 
+    /** @brief Applique les couleurs du theme courant (fond, textes, axes) a un graphique. */
+    void habillerGraphique(VueGraphique *vue);
+
     BudgetService *m_serviceBudgets;
     CategorieService *m_serviceCategories;
     QLabel *m_resume;

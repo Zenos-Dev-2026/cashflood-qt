@@ -13,6 +13,7 @@ class CategorieService;
 class CompteRepository;
 class CompteService;
 class PageBase;
+class QLabel;
 class QListWidget;
 class QStackedWidget;
 class TransactionRepository;
@@ -42,6 +43,10 @@ private slots:
 
 private:
     void ajouterPage(PageBase *page);
+    /** @brief Construit la barre laterale (logo, navigation, mention Qt). */
+    QWidget *construireBarreLaterale();
+    /** @brief Fait apparaitre la page en fondu (QPropertyAnimation sur l'opacite). */
+    void animerApparition(QWidget *page);
 
     // Couche data : une instance par table, detenue par la fenetre.
     std::unique_ptr<CompteRepository> m_depotComptes;
@@ -56,6 +61,7 @@ private:
     BudgetService *m_serviceBudgets;
 
     QListWidget *m_navigation;
+    QLabel *m_titrePage;
     QStackedWidget *m_pile;
     QVector<PageBase *> m_pages;
 };

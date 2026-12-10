@@ -77,6 +77,8 @@ void PageCategories::rafraichir()
             nom->setData(Qt::UserRole, categorie.id());
             if (categorie.couleur().isValid()) {
                 couleur->setBackground(QBrush(categorie.couleur()));
+                couleur->setForeground(QBrush(categorie.couleur().lightness() < 128
+                                                  ? Qt::white : Qt::black));
             }
             m_tableau->setItem(i, 0, nom);
             m_tableau->setItem(i, 1, nature);

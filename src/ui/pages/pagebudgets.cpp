@@ -41,6 +41,8 @@ PageBudgets::PageBudgets(BudgetService *service,
                                          << tr("Categories") << tr("Depense") << tr("Etat")
                                          << tr("Consommation"));
     m_tableau->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+    m_tableau->horizontalHeader()->setMinimumSectionSize(90);
+    m_tableau->horizontalHeader()->setSectionResizeMode(COLONNE_BARRE, QHeaderView::ResizeToContents);
     m_tableau->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_tableau->setSelectionMode(QAbstractItemView::SingleSelection);
     m_tableau->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -104,10 +106,14 @@ void PageBudgets::rafraichir()
             } else if (etat == EtatBudget::Alerte) {
                 couleur = QStringLiteral("#ef6c00");
             } else {
-                couleur = QStringLiteral("#2e7d32");
+                couleur = QStringLiteral("#2CDE85");
             }
             auto *etatItem = new QTableWidgetItem(Budget::etatVersTexte(etat));
             etatItem->setBackground(QBrush(QColor(couleur)));
+            // Texte Pine sur le vert Neon, blanc sur l'orange et le rouge.
+            etatItem->setForeground(QBrush(QColor(etat == EtatBudget::Ok
+                                                      ? QStringLiteral("#00414A")
+                                                      : QStringLiteral("#FFFFFF"))));
 
             m_tableau->setItem(i, COLONNE_NOM, nom);
             m_tableau->setItem(i, COLONNE_PERIODE,

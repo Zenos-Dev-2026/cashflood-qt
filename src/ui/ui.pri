@@ -7,6 +7,7 @@
 HEADERS += \
     $$PWD/mainwindow.h \
     $$PWD/applicationcashflood.h \
+    $$PWD/theme/thememanager.h \
     $$PWD/pages/pageparametres.h \
     $$PWD/pagebase.h \
     $$PWD/dialogs/dialoguebase.h \
@@ -18,6 +19,7 @@ HEADERS += \
 SOURCES += \
     $$PWD/mainwindow.cpp \
     $$PWD/applicationcashflood.cpp \
+    $$PWD/theme/thememanager.cpp \
     $$PWD/pages/pageparametres.cpp \
     $$PWD/dialogs/dialoguebase.cpp \
     $$PWD/dialogs/dialoguecompte.cpp \

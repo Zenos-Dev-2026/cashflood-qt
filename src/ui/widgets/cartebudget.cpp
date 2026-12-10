@@ -39,7 +39,7 @@ void CarteBudget::afficher(const Budget &budget, qint64 depense)
     } else if (etat == EtatBudget::Alerte) {
         couleur = QStringLiteral("#ef6c00");
     } else {
-        couleur = QStringLiteral("#2e7d32");
+        couleur = QStringLiteral("#2CDE85");
     }
     m_barre->setStyleSheet(QStringLiteral("QProgressBar::chunk { background-color: %1; }")
                                .arg(couleur));

@@ -69,7 +69,7 @@ PageTransactions::PageTransactions(CompteService *comptes,
     principal->addLayout(barre);
     principal->addWidget(m_table);
 
-    m_messageFiltre->setStyleSheet(QStringLiteral("color: #b00000;"));
+    m_messageFiltre->setObjectName(QStringLiteral("messageErreur"));
     m_messageFiltre->hide();
 
     connect(m_boutonAjouter, &QPushButton::clicked,

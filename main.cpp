@@ -2,6 +2,7 @@
 #include "data/databasemanager.h"
 #include "ui/applicationcashflood.h"
 #include "ui/mainwindow.h"
+#include "ui/theme/thememanager.h"
 
 #include <QMessageBox>
 
@@ -15,6 +16,9 @@ int main(int argc, char *argv[])
     ApplicationCashflood application(argc, argv);
     QApplication::setApplicationName(QStringLiteral("Cashflood"));
     QApplication::setOrganizationName(QStringLiteral("Cashflood"));
+
+    // Theme aux couleurs de Qt (Neon et Pine), applique avant toute fenetre.
+    ThemeManager::instance().appliquerThemeEnregistre();
 
     // La base doit etre ouverte avant de creer la fenetre : les pages
     // chargent leurs donnees des leur construction.
