@@ -10,6 +10,7 @@ HEADERS += \
     $$PWD/compterepository.h \
     $$PWD/databasemanager.h \
     $$PWD/irepository.h \
+    $$PWD/repositorymemoire.h \
     $$PWD/sqlrepository.h \
     $$PWD/transactionrepository.h
 SOURCES += \

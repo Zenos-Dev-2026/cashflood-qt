@@ -3,8 +3,12 @@
 #include <QString>
 #include <memory>
 /** @brief Classe abstraite montrant la structure de toutes les entités
+ *
+ * Elle hérite de std::enable_shared_from_this pour qu'un dépôt puisse
+ * retrouver le pointeur partagé qui possède déjà l'entité (RepositoryMemoire),
+ * au lieu d'en fabriquer un second qui la détruirait deux fois.
  */
-class Entite
+class Entite : public std::enable_shared_from_this<Entite>
 {
 private:
     int m_id;

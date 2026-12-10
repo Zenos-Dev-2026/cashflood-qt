@@ -4,6 +4,10 @@
 #   HEADERS += $$PWD/compte.h
 #   SOURCES += $$PWD/compte.cpp
 
-HEADERS +=
+SOURCES += \
+    $$PWD/compteservice.cpp \
+    $$PWD/transactionservice.cpp
 
-SOURCES +=
+HEADERS += \
+    $$PWD/compteservice.h \
+    $$PWD/transactionservice.h
