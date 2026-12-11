@@ -2,6 +2,7 @@
 
 #include "core/cashfloodexception.h"
 #include "data/databasemanager.h"
+#include "models/categorie.h"
 #include "models/virement.h"
 
 #include <QObject>
@@ -183,6 +184,28 @@ bool TransactionService::ajouter(TransactionPtr transaction, QString *erreur)
                           .arg(transaction->compteId());
         }
         return false;
+    }
+
+    if (m_categories) {
+        const std::shared_ptr<Categorie> categorie =
+            m_categories->trouverParId(transaction->categorieId());
+        if (!categorie) {
+            if (erreur) {
+                *erreur = QObject::tr("La catégorie %1 n'existe pas.")
+                              .arg(transaction->categorieId());
+            }
+            return false;
+        }
+        if (!categorie->accepte(*transaction)) {
+            if (erreur) {
+                *erreur = QObject::tr("La catégorie « %1 » est une catégorie de %2 : "
+                                      "elle ne peut pas recevoir un(e) %3.")
+                              .arg(categorie->nom(),
+                                   Categorie::natureVersTexte(categorie->nature()).toLower(),
+                                   transaction->libelleType().toLower());
+            }
+            return false;
+        }
     }
 
     return sauvegarderSansPlanter([&] { m_transactions->sauvegarder(*transaction); }, erreur);

@@ -15,6 +15,7 @@
  * du signe, pas une condition sur le type.
  */
 class Virement;
+class Categorie;
 
 class TransactionService
 {
@@ -49,6 +50,13 @@ public:
      * Sans depot de virements (nullptr), seuls les revenus et depenses comptent.
      */
     void definirVirements(IRepository<Virement> *virements) { m_virements = virements; }
+
+    /**
+     * @brief Fait verifier, a chaque enregistrement, que la categorie existe et
+     * accepte le type de la transaction (un revenu dans une categorie de revenu...).
+     * Sans depot de categories (nullptr), seule la base controle la categorie.
+     */
+    void definirCategories(IRepository<Categorie> *categories) { m_categories = categories; }
 
     /** @brief Somme des soldes de tous les comptes. */
     qint64 soldeTotal() const;
@@ -98,6 +106,7 @@ private:
     IRepository<Transaction> *m_transactions;
     IRepository<Compte> *m_comptes;
     IRepository<Virement> *m_virements = nullptr;
+    IRepository<Categorie> *m_categories = nullptr;
 };
 
 #endif // TRANSACTIONSERVICE_H

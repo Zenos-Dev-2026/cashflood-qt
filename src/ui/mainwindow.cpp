@@ -84,6 +84,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_depotVirements = std::make_unique<VirementRepository>();
     m_serviceVirements = new VirementService(m_depotVirements.get(), this);
     m_serviceTransactions->definirVirements(m_depotVirements.get());
+    m_serviceTransactions->definirCategories(m_depotCategories.get());
     setWindowIcon(IconesNavigation::logo());
     resize(1200, 760);
     setMinimumSize(980, 620);

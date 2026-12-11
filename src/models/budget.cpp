@@ -186,8 +186,11 @@ QPair<QDate, QDate> Budget::periodeCourante(const QDate &reference) const
         return qMakePair(debutPeriode, ajouterAnnees(debut, nombreAnnees + 1).addDays(-1));
     }
 
+    // On compare au vrai debut de periode (ajouterMois ramene le 31 au dernier
+    // jour des mois courts) : comparer les numeros de jour excluait par exemple
+    // le 28 fevrier d'un budget commence le 31 janvier.
     int nombreMois = (ref.year() - debut.year()) * 12 + (ref.month() - debut.month());
-    if (ref.day() < debut.day()) {
+    if (ref < ajouterMois(debut, nombreMois)) {
         --nombreMois;
     }
     const QDate debutPeriode = ajouterMois(debut, nombreMois);

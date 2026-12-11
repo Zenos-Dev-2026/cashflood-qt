@@ -55,13 +55,22 @@ void CategorieService::modifier(Categorie &categorie)
     if (!m_depotCategories) {
         throw ValidationException(QObject::tr("Dépôt de catégories indisponible."));
     }
-    if (categorie.id() <= 0 || !m_depotCategories->trouverParId(categorie.id())) {
+    const std::shared_ptr<Categorie> existante =
+        categorie.id() > 0 ? m_depotCategories->trouverParId(categorie.id()) : nullptr;
+    if (!existante) {
         throw EntiteIntrouvableException(
             QObject::tr("Catégorie non enregistrée : modification impossible."));
     }
     QString erreur;
     if (!categorie.estValide(&erreur)) {
         throw ValidationException(erreur);
+    }
+    int nombre = 0;
+    if (existante->nature() != categorie.nature() && estUtilisee(categorie.id(), &nombre)) {
+        throw ValidationException(
+            QObject::tr("La catégorie « %1 » contient déjà %2 transaction(s) : "
+                        "sa nature (revenu ou dépense) ne peut plus changer.")
+                .arg(existante->nom()).arg(nombre));
     }
     verifierUnicite(categorie);
     m_depotCategories->sauvegarder(categorie);

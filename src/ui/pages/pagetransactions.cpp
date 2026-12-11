@@ -226,12 +226,18 @@ void PageTransactions::importerTransactions()
 
     QHash<QString, int> comptes;
     QHash<QString, int> categories;
+    // Un meme nom peut exister en revenu et en depense : on choisit, ligne par
+    // ligne, la categorie dont la nature correspond au type de la transaction.
+    QHash<QString, int> categoriesRevenu;
+    QHash<QString, int> categoriesDepense;
     try {
         for (const ComptePtr &compte : m_comptes->comptes()) {
             comptes.insert(compte->nom().toLower(), compte->id());
         }
         for (const std::shared_ptr<Categorie> &categorie : m_categories->categories()) {
             categories.insert(categorie->nom().toLower(), categorie->id());
+            (categorie->nature() == NatureCategorie::Revenu ? categoriesRevenu : categoriesDepense)
+                .insert(categorie->nom().toLower(), categorie->id());
         }
     } catch (const CashfloodException &exception) {
         QMessageBox::warning(this, tr("Import impossible"), QString::fromStdString(exception.what()));
@@ -260,9 +266,13 @@ void PageTransactions::importerTransactions()
     // dans une seule transaction SQL.
     QVector<TransactionPtr> aImporter;
     for (const LigneExport &ligne : importeur.lignes()) {
-        aImporter.append(TransactionFactory::creer(
-            ligne.type, 0, importeur.idCompte(ligne.compte),
-            importeur.idCategorie(ligne.categorie), ligne.montant, ligne.date, ligne.libelle));
+        const QHash<QString, int> &memeNature =
+            ligne.type == TypeTransaction::Revenu ? categoriesRevenu : categoriesDepense;
+        const int categorie =
+            memeNature.value(ligne.categorie.toLower(), importeur.idCategorie(ligne.categorie));
+        aImporter.append(TransactionFactory::creer(ligne.type, 0, importeur.idCompte(ligne.compte),
+                                                   categorie, ligne.montant, ligne.date,
+                                                   ligne.libelle));
     }
     QString erreur;
     if (!m_transactions->ajouterTout(aImporter, &erreur)) {
