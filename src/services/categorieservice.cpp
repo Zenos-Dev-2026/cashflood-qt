@@ -26,12 +26,12 @@ QVector<std::shared_ptr<Categorie> > CategorieService::categories() const
 std::shared_ptr<Categorie> CategorieService::categorie(int id) const
 {
     if (!m_depotCategories) {
-        throw EntiteIntrouvableException(QObject::tr("Depot de categories indisponible."));
+        throw EntiteIntrouvableException(QObject::tr("Dépôt de catégories indisponible."));
     }
     const std::shared_ptr<Categorie> resultat = m_depotCategories->trouverParId(id);
     if (!resultat) {
         throw EntiteIntrouvableException(
-            QObject::tr("Categorie introuvable (n° %1).").arg(id));
+            QObject::tr("Catégorie introuvable (n° %1).").arg(id));
     }
     return resultat;
 }
@@ -39,7 +39,7 @@ std::shared_ptr<Categorie> CategorieService::categorie(int id) const
 void CategorieService::ajouter(Categorie &categorie)
 {
     if (!m_depotCategories) {
-        throw ValidationException(QObject::tr("Depot de categories indisponible."));
+        throw ValidationException(QObject::tr("Dépôt de catégories indisponible."));
     }
     QString erreur;
     if (!categorie.estValide(&erreur)) {
@@ -53,11 +53,11 @@ void CategorieService::ajouter(Categorie &categorie)
 void CategorieService::modifier(Categorie &categorie)
 {
     if (!m_depotCategories) {
-        throw ValidationException(QObject::tr("Depot de categories indisponible."));
+        throw ValidationException(QObject::tr("Dépôt de catégories indisponible."));
     }
     if (categorie.id() <= 0 || !m_depotCategories->trouverParId(categorie.id())) {
         throw EntiteIntrouvableException(
-            QObject::tr("Categorie non persistee : modification impossible."));
+            QObject::tr("Catégorie non enregistrée : modification impossible."));
     }
     QString erreur;
     if (!categorie.estValide(&erreur)) {
@@ -165,7 +165,7 @@ void CategorieService::verifierUnicite(const Categorie &categorie) const
             && autre->nom().compare(categorie.nom(), Qt::CaseInsensitive) == 0
             && autre->nature() == categorie.nature()) {
             throw ValidationException(
-                QObject::tr("Une categorie du meme type porte deja le nom « %1 ».")
+                QObject::tr("Une catégorie du même type porte déjà le nom « %1 ».")
                     .arg(categorie.nom()));
         }
     }

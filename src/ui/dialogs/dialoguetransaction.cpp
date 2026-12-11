@@ -20,7 +20,7 @@ DialogueTransaction::DialogueTransaction(const QVector<ComptePtr> &comptes,
     setWindowTitle(tr("Nouvelle transaction"));
 
     m_type->addItem(tr("Revenu"), static_cast<int>(TypeTransaction::Revenu));
-    m_type->addItem(tr("Depense"), static_cast<int>(TypeTransaction::Depense));
+    m_type->addItem(tr("Dépense"), static_cast<int>(TypeTransaction::Depense));
 
     for (const ComptePtr &compte : comptes) {
         if (compte) {
@@ -43,7 +43,7 @@ DialogueTransaction::DialogueTransaction(const QVector<ComptePtr> &comptes,
     QFormLayout *formulaire = new QFormLayout;
     formulaire->addRow(tr("Type"), m_type);
     formulaire->addRow(tr("Compte"), m_compte);
-    formulaire->addRow(tr("Categorie"), m_categorie);
+    formulaire->addRow(tr("Catégorie"), m_categorie);
     formulaire->addRow(tr("Montant"), m_montant);
     formulaire->addRow(tr("Date"), m_date);
     formulaire->addRow(tr("Libelle"), m_libelle);
@@ -137,8 +137,8 @@ bool DialogueTransaction::valider()
 
     if (m_categorie->currentIndex() < 0) {
         QMessageBox::warning(this,
-                             tr("Categorie manquante"),
-                             tr("Aucune categorie ne correspond a ce type : creez-en une dans la page Categories."));
+                             tr("Catégorie manquante"),
+                             tr("Aucune catégorie ne correspond à ce type : créez-en une dans la page Catégories."));
         return false;
     }
 

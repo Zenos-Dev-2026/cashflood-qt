@@ -37,8 +37,8 @@ PageBudgets::PageBudgets(BudgetService *service,
 {
     m_tableau->setColumnCount(7);
     m_tableau->setHorizontalHeaderLabels(QStringList()
-                                         << tr("Nom") << tr("Periode") << tr("Debut")
-                                         << tr("Categories") << tr("Depense") << tr("Etat")
+                                         << tr("Nom") << tr("Période") << tr("Début")
+                                         << tr("Catégories") << tr("Dépensé") << tr("État")
                                          << tr("Consommation"));
     m_tableau->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_tableau->horizontalHeader()->setMinimumSectionSize(90);

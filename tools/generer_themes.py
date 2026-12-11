@@ -14,14 +14,14 @@ THEMES = {
         bordure="#D6E0E1", bordureForte="#B7C9CB", laterale=PINE, lateraleTexte="#D9ECEC",
         lateraleSurvol="#0B525C", entete="#E6EFEF", enteteTexte=PINE, selection="#D4F7E6",
         selectionTexte=PINE, survol="#EEFBF4", titre=PINE, desactive="#A9B6B8",
-        danger="#B42318", dangerFond="#FDECEA", barreFond="#E3EAEB", scrollPoignee="#B7C9CB",
+        danger="#B42318", dangerFond="#FDECEA", accentPine=PINE, barreFond="#E3EAEB", scrollPoignee="#B7C9CB",
     ),
     "sombre": dict(
         fond="#00262B", surface="#00323A", surfaceAlt="#002D34", texte="#E3F1F1", texteDoux="#93AFB3",
         bordure="#12505A", bordureForte="#1D6570", laterale="#001C20", lateraleTexte="#B9D3D5",
         lateraleSurvol="#003A42", entete="#003E47", enteteTexte="#E3F1F1", selection="#0E5A4A",
         selectionTexte="#FFFFFF", survol="#003F48", titre=NEON, desactive="#4E6E73",
-        danger="#FF7B72", dangerFond="#3A1C1C", barreFond="#003E47", scrollPoignee="#1D6570",
+        danger="#FF7B72", dangerFond="#3A1C1C", accentPine="#5FA8B0", barreFond="#003E47", scrollPoignee="#1D6570",
     ),
 }
 
@@ -65,7 +65,7 @@ QListWidget#navigation {{
     font-size: 11pt;
 }}
 QListWidget#navigation::item {{
-    padding: 10px 12px;
+    padding: 11px 12px;
     margin: 2px 0;
     border-radius: 8px;
 }}
@@ -85,6 +85,108 @@ QLabel#titrePage {{
     font-size: 20pt;
     font-weight: 700;
     padding: 4px 0 8px 0;
+}}
+
+QLabel#datePage {{
+    color: {texteDoux};
+    font-size: 11pt;
+}}
+QLabel#titreSection {{
+    color: {titre};
+    font-size: 12pt;
+    font-weight: 700;
+    padding-top: 4px;
+}}
+
+/* ---------- Cartes d'indicateurs (tableau de bord) ---------- */
+QFrame#carteIndicateur {{
+    background-color: {surface};
+    border: 1px solid {bordure};
+    border-top: 4px solid {NEON};
+    border-radius: 14px;
+}}
+QFrame#carteIndicateur[accent="pine"] {{
+    border-top: 4px solid {accentPine};
+}}
+QFrame#carteIndicateur[accent="alerte"] {{
+    border-top: 4px solid #EF8C00;
+}}
+QFrame#carteIndicateur[accent="danger"] {{
+    border-top: 4px solid {danger};
+}}
+QLabel#titreIndicateur {{
+    color: {texteDoux};
+    font-size: 10pt;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+}}
+QLabel#valeurIndicateur {{
+    color: {texte};
+    font-size: 24pt;
+    font-weight: 700;
+    background: transparent;
+    border: none;
+}}
+QFrame#carteIndicateur[accent="danger"] QLabel#valeurIndicateur {{
+    color: {danger};
+}}
+QLabel#detailIndicateur {{
+    color: {texteDoux};
+    font-size: 9pt;
+    background: transparent;
+    border: none;
+}}
+
+/* ---------- Visite guidée ---------- */
+QFrame#bulleVisite {{
+    background-color: {surface};
+    border: 2px solid {NEON};
+    border-radius: 16px;
+}}
+QLabel#etapeVisite {{
+    color: {titre};
+    font-size: 8pt;
+    font-weight: 700;
+    background: transparent;
+    border: none;
+}}
+QLabel#titreVisite {{
+    color: {texte};
+    font-size: 15pt;
+    font-weight: 700;
+    background: transparent;
+    border: none;
+}}
+QLabel#texteVisite {{
+    color: {texteDoux};
+    font-size: 10pt;
+    background: transparent;
+    border: none;
+}}
+QPushButton#boutonPasserVisite {{
+    background: transparent;
+    border: none;
+    color: {texteDoux};
+    min-width: 0;
+    padding: 7px 4px;
+}}
+QPushButton#boutonPasserVisite:hover {{
+    color: {texte};
+    text-decoration: underline;
+}}
+QPushButton#boutonAide {{
+    background: transparent;
+    border: 1px solid {lateraleSurvol};
+    color: {lateraleTexte};
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    text-align: left;
+}}
+QPushButton#boutonAide:hover {{
+    border-color: {NEON};
+    color: #FFFFFF;
 }}
 
 /* ---------- Boutons ---------- */
@@ -120,6 +222,36 @@ QPushButton:default {{
 QPushButton:default:hover {{
     background-color: #25C877;
     border-color: #25C877;
+}}
+QPushButton#boutonPrincipal, QPushButton[role="principal"] {{
+    background-color: {NEON};
+    color: {PINE};
+    border: 1px solid {NEON};
+    font-weight: 700;
+    padding: 8px 20px;
+}}
+QPushButton#boutonPrincipal:hover, QPushButton[role="principal"]:hover {{
+    background-color: #25C877;
+    border-color: #25C877;
+}}
+QPushButton#boutonPrincipal:pressed, QPushButton[role="principal"]:pressed {{
+    background-color: #1FAF67;
+}}
+QPushButton#boutonSuppression {{
+    color: {danger};
+}}
+QPushButton#boutonSuppression:hover {{
+    background-color: {dangerFond};
+    border-color: {danger};
+}}
+QPushButton#boutonSuppression:disabled {{
+    color: {desactive};
+}}
+QPushButton#boutonFiltres:checked {{
+    background-color: {selection};
+    color: {selectionTexte};
+    border-color: {NEON};
+    font-weight: 700;
 }}
 QPushButton#boutonDanger {{
     background-color: {dangerFond};
@@ -269,6 +401,9 @@ QScrollArea {{
 }}
 QScrollArea > QWidget > QWidget {{
     background: transparent;
+}}
+QScrollArea#defilementParametres {{
+    border: none;
 }}
 
 /* ---------- Groupes, cadres, barres de progression ---------- */

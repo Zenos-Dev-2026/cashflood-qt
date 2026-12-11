@@ -21,7 +21,7 @@ PageCategories::PageCategories(CategorieService *service, QWidget *parent)
 {
     m_tableau->setColumnCount(4);
     m_tableau->setHorizontalHeaderLabels(
-        QStringList() << tr("Nom") << tr("Nature") << tr("Couleur") << tr("Icone"));
+        QStringList() << tr("Nom") << tr("Nature") << tr("Couleur") << tr("Icône"));
     m_tableau->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_tableau->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_tableau->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -52,7 +52,7 @@ PageCategories::PageCategories(CategorieService *service, QWidget *parent)
 
 QString PageCategories::titre() const
 {
-    return tr("Categories");
+    return tr("Catégories");
 }
 
 void PageCategories::rafraichir()
@@ -150,17 +150,17 @@ void PageCategories::supprimer()
             if (libelles.isEmpty()) {
                 QMessageBox::warning(
                     this, tr("Suppression impossible"),
-                    tr("La categorie « %1 » est utilisee par %2 transaction(s) et aucune "
-                       "categorie de meme nature ne peut la remplacer.")
+                    tr("La catégorie « %1 » est utilisée par %2 transaction(s) et aucune "
+                       "catégorie de même nature ne peut la remplacer.")
                         .arg(cible->nom())
                         .arg(nombre));
                 return;
             }
             bool valide = false;
             const QString choix = QInputDialog::getItem(
-                this, tr("Reaffectation des transactions"),
-                tr("La categorie « %1 » est utilisee par %2 transaction(s).\n"
-                   "Choisissez la categorie qui les recevra :")
+                this, tr("Réaffectation des transactions"),
+                tr("La catégorie « %1 » est utilisée par %2 transaction(s).\n"
+                   "Choisissez la catégorie qui les recevra :")
                     .arg(cible->nom())
                     .arg(nombre),
                 libelles, 0, false, &valide);
@@ -173,7 +173,7 @@ void PageCategories::supprimer()
             }
             if (QMessageBox::question(
                     this, tr("Confirmation"),
-                    tr("Reaffecter les transactions de « %1 » vers « %2 », puis supprimer « %1 » ?")
+                    tr("Réaffecter les transactions de « %1 » vers « %2 », puis supprimer « %1 » ?")
                         .arg(cible->nom(), choix))
                 != QMessageBox::Yes) {
                 return;
@@ -182,7 +182,7 @@ void PageCategories::supprimer()
             return;
         }
         if (QMessageBox::question(this, tr("Confirmation"),
-                                  tr("Supprimer la categorie « %1 » ?").arg(cible->nom()))
+                                  tr("Supprimer la catégorie « %1 » ?").arg(cible->nom()))
             != QMessageBox::Yes) {
             return;
         }

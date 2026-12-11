@@ -363,6 +363,21 @@ void DatabaseManager::reinitialiserDonnees(){
     commencerTransaction();
     bool validationLancee=false;
     try{
+        // Tables creees a la demande par leur repository : videes seulement si elles existent.
+        // Les cours avant les titres, le reste avant les comptes qu'il reference.
+        for(const QString &table : {QStringLiteral("cours"),QStringLiteral("instruments"),
+                                    QStringLiteral("recurrences"),QStringLiteral("virements"),
+                                    QStringLiteral("objectifs")}){
+            QSqlQuery existe;
+            existe.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?");
+            existe.addBindValue(table);
+            if(!existe.exec()){
+                throw BaseDeDonneesException("recherche de la table "+table,existe.lastError().text());
+            }
+            if(existe.next()){
+                executer("DELETE FROM "+table,"vidage de "+table);
+            }
+        }
         executer("DELETE FROM budget_categories","vidage de budget_categories");
         executer("DELETE FROM transactions","vidage de transactions");
         executer("DELETE FROM budgets","vidage de budgets");

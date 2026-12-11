@@ -14,6 +14,8 @@
  * transaction son impact. C'est le polymorphisme de Transaction qui decide
  * du signe, pas une condition sur le type.
  */
+class Virement;
+
 class TransactionService
 {
 public:
@@ -42,6 +44,12 @@ public:
      */
     qint64 solde(int compteId) const;
 
+    /**
+     * @brief Fait entrer les virements entre comptes dans le calcul des soldes.
+     * Sans depot de virements (nullptr), seuls les revenus et depenses comptent.
+     */
+    void definirVirements(IRepository<Virement> *virements) { m_virements = virements; }
+
     /** @brief Somme des soldes de tous les comptes. */
     qint64 soldeTotal() const;
 
@@ -58,6 +66,13 @@ public:
      * @return true si la transaction a ete enregistree.
      */
     bool ajouter(TransactionPtr transaction, QString *erreur = nullptr);
+
+    /**
+     * @brief Enregistre plusieurs transactions en une seule transaction SQL : toutes, ou aucune.
+     * @param erreur Message (avec le rang de la transaction refusee) si rien n'a ete enregistre.
+     * @return true si toutes les transactions ont ete enregistrees.
+     */
+    bool ajouterTout(const QVector<TransactionPtr> &transactions, QString *erreur = nullptr);
 
     /**
      * @brief Enregistre les modifications d'une transaction deja stockee.
@@ -82,6 +97,7 @@ private:
 
     IRepository<Transaction> *m_transactions;
     IRepository<Compte> *m_comptes;
+    IRepository<Virement> *m_virements = nullptr;
 };
 
 #endif // TRANSACTIONSERVICE_H

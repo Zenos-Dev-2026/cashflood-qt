@@ -44,6 +44,13 @@ public:
 
     Theme themeCourant() const;
 
+    /**
+     * @brief Donne aux widgets d'une page l'allure commune de l'application :
+     * tableaux sans quadrillage aux lignes aerees, bouton « Ajouter » principal,
+     * bouton « Supprimer » en rouge. Appele une fois par page par MainWindow.
+     */
+    static void harmoniser(QWidget *racine);
+
     /** @brief Couleurs du theme courant, pour les widgets dessines en code (graphiques). */
     QColor couleurSurface() const;
     QColor couleurTexte() const;

@@ -5,6 +5,7 @@
 
 class CompteService;
 class TransactionService;
+class VirementService;
 class QPushButton;
 class QTableWidget;
 
@@ -25,6 +26,9 @@ public:
                 QWidget *parent = nullptr);
 
     void rafraichir() override;
+
+    /** @brief Affiche le bouton « Virements… » qui ouvre l'historique des virements. */
+    void activerVirements(VirementService *virements);
     QString titre() const override;
 
 private slots:
@@ -34,6 +38,7 @@ private slots:
     void monterCompte();
     void descendreCompte();
     void mettreAJourBoutons();
+    void ouvrirVirements();
 
 private:
     int idSelectionne() const;
@@ -48,6 +53,8 @@ private:
     QPushButton *m_boutonSupprimer;
     QPushButton *m_boutonMonter;
     QPushButton *m_boutonDescendre;
+    QPushButton *m_boutonVirements;
+    VirementService *m_virements = nullptr;
 };
 
 #endif // PAGECOMPTES_H

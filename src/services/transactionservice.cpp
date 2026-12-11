@@ -1,6 +1,8 @@
 #include "services/transactionservice.h"
 
 #include "core/cashfloodexception.h"
+#include "data/databasemanager.h"
+#include "models/virement.h"
 
 #include <QObject>
 #include <algorithm>
@@ -93,6 +95,14 @@ qint64 TransactionService::solde(int compteId) const
             resultat += t->impactSur(compteId);
         }
     }
+    // Virements : l'argent sort d'un compte et entre dans l'autre (total inchange).
+    if (m_virements) {
+        for (const std::shared_ptr<Virement> &virement : m_virements->trouverTous()) {
+            if (virement) {
+                resultat += virement->impactSur(compteId);
+            }
+        }
+    }
 
     return resultat;
 }
@@ -176,6 +186,39 @@ bool TransactionService::ajouter(TransactionPtr transaction, QString *erreur)
     }
 
     return sauvegarderSansPlanter([&] { m_transactions->sauvegarder(*transaction); }, erreur);
+}
+
+bool TransactionService::ajouterTout(const QVector<TransactionPtr> &transactions, QString *erreur)
+{
+    DatabaseManager &base = DatabaseManager::instance();
+    try {
+        base.commencerTransaction();
+    } catch (const CashfloodException &exception) {
+        if (erreur) {
+            *erreur = QString::fromStdString(exception.what());
+        }
+        return false;
+    }
+    for (int rang = 0; rang < transactions.size(); ++rang) {
+        QString detail;
+        if (!ajouter(transactions.at(rang), &detail)) {
+            base.annulerTransactionSecurise();
+            if (erreur) {
+                *erreur = QObject::tr("La transaction n° %1 a été refusée : %2")
+                              .arg(rang + 1).arg(detail);
+            }
+            return false;
+        }
+    }
+    try {
+        base.validerTransaction();   // en cas d'echec, la base annule elle-meme
+    } catch (const CashfloodException &exception) {
+        if (erreur) {
+            *erreur = QString::fromStdString(exception.what());
+        }
+        return false;
+    }
+    return true;
 }
 
 bool TransactionService::modifier(const TransactionPtr &transaction, QString *erreur)

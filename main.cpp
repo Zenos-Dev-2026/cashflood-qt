@@ -1,5 +1,7 @@
 #include "core/cashfloodexception.h"
 #include "data/databasemanager.h"
+#include "services/codepinservice.h"
+#include "ui/dialogs/dialogueverrouillage.h"
 #include "ui/applicationcashflood.h"
 #include "ui/mainwindow.h"
 #include "ui/theme/thememanager.h"
@@ -19,6 +21,17 @@ int main(int argc, char *argv[])
 
     // Theme aux couleurs de Qt (Neon et Pine), applique avant toute fenetre.
     ThemeManager::instance().appliquerThemeEnregistre();
+
+    // Code PIN (Parametres > Securite) : rien ne s'ouvre tant qu'il n'est pas saisi.
+    {
+        const CodePinService pins;
+        if (pins.estActive()) {
+            DialogueVerrouillage verrou(&pins, DialogueVerrouillage::Mode::Ouverture);
+            if (verrou.exec() != QDialog::Accepted) {
+                return 0;
+            }
+        }
+    }
 
     // La base doit etre ouverte avant de creer la fenetre : les pages
     // chargent leurs donnees des leur construction.

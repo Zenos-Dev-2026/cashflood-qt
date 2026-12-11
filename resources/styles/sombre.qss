@@ -38,7 +38,7 @@ QListWidget#navigation {
     font-size: 11pt;
 }
 QListWidget#navigation::item {
-    padding: 10px 12px;
+    padding: 11px 12px;
     margin: 2px 0;
     border-radius: 8px;
 }
@@ -58,6 +58,108 @@ QLabel#titrePage {
     font-size: 20pt;
     font-weight: 700;
     padding: 4px 0 8px 0;
+}
+
+QLabel#datePage {
+    color: #93AFB3;
+    font-size: 11pt;
+}
+QLabel#titreSection {
+    color: #2CDE85;
+    font-size: 12pt;
+    font-weight: 700;
+    padding-top: 4px;
+}
+
+/* ---------- Cartes d'indicateurs (tableau de bord) ---------- */
+QFrame#carteIndicateur {
+    background-color: #00323A;
+    border: 1px solid #12505A;
+    border-top: 4px solid #2CDE85;
+    border-radius: 14px;
+}
+QFrame#carteIndicateur[accent="pine"] {
+    border-top: 4px solid #5FA8B0;
+}
+QFrame#carteIndicateur[accent="alerte"] {
+    border-top: 4px solid #EF8C00;
+}
+QFrame#carteIndicateur[accent="danger"] {
+    border-top: 4px solid #FF7B72;
+}
+QLabel#titreIndicateur {
+    color: #93AFB3;
+    font-size: 10pt;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+}
+QLabel#valeurIndicateur {
+    color: #E3F1F1;
+    font-size: 24pt;
+    font-weight: 700;
+    background: transparent;
+    border: none;
+}
+QFrame#carteIndicateur[accent="danger"] QLabel#valeurIndicateur {
+    color: #FF7B72;
+}
+QLabel#detailIndicateur {
+    color: #93AFB3;
+    font-size: 9pt;
+    background: transparent;
+    border: none;
+}
+
+/* ---------- Visite guidée ---------- */
+QFrame#bulleVisite {
+    background-color: #00323A;
+    border: 2px solid #2CDE85;
+    border-radius: 16px;
+}
+QLabel#etapeVisite {
+    color: #2CDE85;
+    font-size: 8pt;
+    font-weight: 700;
+    background: transparent;
+    border: none;
+}
+QLabel#titreVisite {
+    color: #E3F1F1;
+    font-size: 15pt;
+    font-weight: 700;
+    background: transparent;
+    border: none;
+}
+QLabel#texteVisite {
+    color: #93AFB3;
+    font-size: 10pt;
+    background: transparent;
+    border: none;
+}
+QPushButton#boutonPasserVisite {
+    background: transparent;
+    border: none;
+    color: #93AFB3;
+    min-width: 0;
+    padding: 7px 4px;
+}
+QPushButton#boutonPasserVisite:hover {
+    color: #E3F1F1;
+    text-decoration: underline;
+}
+QPushButton#boutonAide {
+    background: transparent;
+    border: 1px solid #003A42;
+    color: #B9D3D5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    text-align: left;
+}
+QPushButton#boutonAide:hover {
+    border-color: #2CDE85;
+    color: #FFFFFF;
 }
 
 /* ---------- Boutons ---------- */
@@ -93,6 +195,36 @@ QPushButton:default {
 QPushButton:default:hover {
     background-color: #25C877;
     border-color: #25C877;
+}
+QPushButton#boutonPrincipal, QPushButton[role="principal"] {
+    background-color: #2CDE85;
+    color: #00414A;
+    border: 1px solid #2CDE85;
+    font-weight: 700;
+    padding: 8px 20px;
+}
+QPushButton#boutonPrincipal:hover, QPushButton[role="principal"]:hover {
+    background-color: #25C877;
+    border-color: #25C877;
+}
+QPushButton#boutonPrincipal:pressed, QPushButton[role="principal"]:pressed {
+    background-color: #1FAF67;
+}
+QPushButton#boutonSuppression {
+    color: #FF7B72;
+}
+QPushButton#boutonSuppression:hover {
+    background-color: #3A1C1C;
+    border-color: #FF7B72;
+}
+QPushButton#boutonSuppression:disabled {
+    color: #4E6E73;
+}
+QPushButton#boutonFiltres:checked {
+    background-color: #0E5A4A;
+    color: #FFFFFF;
+    border-color: #2CDE85;
+    font-weight: 700;
 }
 QPushButton#boutonDanger {
     background-color: #3A1C1C;
@@ -242,6 +374,9 @@ QScrollArea {
 }
 QScrollArea > QWidget > QWidget {
     background: transparent;
+}
+QScrollArea#defilementParametres {
+    border: none;
 }
 
 /* ---------- Groupes, cadres, barres de progression ---------- */

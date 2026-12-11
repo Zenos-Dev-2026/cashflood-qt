@@ -4,7 +4,10 @@
 #include <QFile>
 #include <QFont>
 #include <QFontDatabase>
+#include <QHeaderView>
 #include <QPalette>
+#include <QPushButton>
+#include <QTableView>
 #include <QSettings>
 #include <QStyleFactory>
 
@@ -63,6 +66,27 @@ void ThemeManager::appliquerPalette(Theme theme)
         palette.setColor(QPalette::Disabled, role, desactive);
     }
     QApplication::setPalette(palette);
+}
+
+void ThemeManager::harmoniser(QWidget *racine)
+{
+    for (QTableView *tableau : racine->findChildren<QTableView *>()) {
+        tableau->setShowGrid(false);
+        tableau->setAlternatingRowColors(true);
+        tableau->verticalHeader()->setVisible(false);
+        tableau->verticalHeader()->setDefaultSectionSize(40);
+        tableau->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        tableau->horizontalHeader()->setHighlightSections(false);
+    }
+    for (QPushButton *bouton : racine->findChildren<QPushButton *>()) {
+        bouton->setCursor(Qt::PointingHandCursor);
+        if (bouton->text() == QObject::tr("Ajouter")) {
+            bouton->setObjectName(QStringLiteral("boutonPrincipal"));
+            bouton->setText(QStringLiteral("+  ") + bouton->text());
+        } else if (bouton->text() == QObject::tr("Supprimer")) {
+            bouton->setObjectName(QStringLiteral("boutonSuppression"));
+        }
+    }
 }
 
 QColor ThemeManager::couleurSurface() const
