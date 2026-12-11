@@ -16,7 +16,7 @@ DialogueCategorie::DialogueCategorie(const Categorie &categorie, QWidget *parent
       m_icone(new QLineEdit(this)),
       m_id(categorie.id())
 {
-    setWindowTitle(categorie.estPersistee() ? tr("Modifier la categorie") : tr("Nouvelle categorie"));
+    setWindowTitle(categorie.estPersistee() ? tr("Modifier la catégorie") : tr("Nouvelle catégorie"));
 
     m_nom->setText(categorie.nom());
     m_nom->setMaxLength(60);
@@ -35,7 +35,7 @@ DialogueCategorie::DialogueCategorie(const Categorie &categorie, QWidget *parent
     formulaire->addRow(tr("Nom :"), m_nom);
     formulaire->addRow(tr("Nature :"), m_nature);
     formulaire->addRow(tr("Couleur :"), m_couleur);
-    formulaire->addRow(tr("Icone :"), m_icone);
+    formulaire->addRow(tr("Icône :"), m_icone);
 
     auto *boutonCouleur = new QPushButton(tr("Choisir..."), this);
     formulaire->addRow(QString(), boutonCouleur);

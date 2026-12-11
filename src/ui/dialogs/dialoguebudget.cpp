@@ -50,9 +50,9 @@ DialogueBudget::DialogueBudget(const Budget &budget,
     auto *formulaire = new QFormLayout();
     formulaire->addRow(tr("Nom :"), m_nom);
     formulaire->addRow(tr("Plafond :"), m_plafond);
-    formulaire->addRow(tr("Periode :"), m_periode);
-    formulaire->addRow(tr("Date de debut :"), m_dateDebut);
-    formulaire->addRow(tr("Categories :"), m_categories);
+    formulaire->addRow(tr("Période :"), m_periode);
+    formulaire->addRow(tr("Date de début :"), m_dateDebut);
+    formulaire->addRow(tr("Catégories :"), m_categories);
 
     m_contenu->addLayout(formulaire);
 

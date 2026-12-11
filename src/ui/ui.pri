@@ -7,7 +7,24 @@
 HEADERS += \
     $$PWD/mainwindow.h \
     $$PWD/applicationcashflood.h \
+    $$PWD/theme/thememanager.h \
+    $$PWD/theme/iconesnavigation.h \
+    $$PWD/widgets/carteindicateur.h \
+    $$PWD/widgets/visiteguidee.h \
     $$PWD/pages/pageparametres.h \
+    $$PWD/pages/pagerecurrences.h \
+    $$PWD/pages/pageobjectifs.h \
+    $$PWD/pages/pagebourse.h \
+    $$PWD/widgets/graphiqueprojection.h \
+    $$PWD/dialogs/dialogueinstrument.h \
+    $$PWD/widgets/carteobjectif.h \
+    $$PWD/dialogs/dialogueobjectif.h \
+    $$PWD/dialogs/dialoguedevises.h \
+    $$PWD/dialogs/dialoguerecurrence.h \
+    $$PWD/dialogs/dialogueverrouillage.h \
+    $$PWD/dialogs/dialoguecodepin.h \
+    $$PWD/dialogs/dialoguevirement.h \
+    $$PWD/dialogs/dialoguevirements.h \
     $$PWD/pagebase.h \
     $$PWD/dialogs/dialoguebase.h \
     $$PWD/dialogs/dialoguecompte.h \
@@ -18,7 +35,24 @@ HEADERS += \
 SOURCES += \
     $$PWD/mainwindow.cpp \
     $$PWD/applicationcashflood.cpp \
+    $$PWD/theme/thememanager.cpp \
+    $$PWD/theme/iconesnavigation.cpp \
+    $$PWD/widgets/carteindicateur.cpp \
+    $$PWD/widgets/visiteguidee.cpp \
     $$PWD/pages/pageparametres.cpp \
+    $$PWD/pages/pagerecurrences.cpp \
+    $$PWD/pages/pageobjectifs.cpp \
+    $$PWD/pages/pagebourse.cpp \
+    $$PWD/widgets/graphiqueprojection.cpp \
+    $$PWD/dialogs/dialogueinstrument.cpp \
+    $$PWD/widgets/carteobjectif.cpp \
+    $$PWD/dialogs/dialogueobjectif.cpp \
+    $$PWD/dialogs/dialoguedevises.cpp \
+    $$PWD/dialogs/dialoguerecurrence.cpp \
+    $$PWD/dialogs/dialogueverrouillage.cpp \
+    $$PWD/dialogs/dialoguecodepin.cpp \
+    $$PWD/dialogs/dialoguevirement.cpp \
+    $$PWD/dialogs/dialoguevirements.cpp \
     $$PWD/dialogs/dialoguebase.cpp \
     $$PWD/dialogs/dialoguecompte.cpp \
     $$PWD/dialogs/dialoguetransaction.cpp \

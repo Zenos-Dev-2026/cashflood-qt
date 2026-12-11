@@ -1,9 +1,12 @@
 #include "ui/pages/pagecomptes.h"
 
+#include "core/cashfloodexception.h"
 #include "models/compte.h"
 #include "services/compteservice.h"
 #include "services/transactionservice.h"
+#include "services/virementservice.h"
 #include "ui/dialogs/dialoguecompte.h"
+#include "ui/dialogs/dialoguevirements.h"
 
 #include <QAbstractItemView>
 #include <QHBoxLayout>
@@ -25,7 +28,11 @@ PageComptes::PageComptes(CompteService *comptes,
     , m_boutonSupprimer(new QPushButton(tr("Supprimer"), this))
     , m_boutonMonter(new QPushButton(tr("Monter"), this))
     , m_boutonDescendre(new QPushButton(tr("Descendre"), this))
+    , m_boutonVirements(new QPushButton(tr("Virements…"), this))
 {
+    m_boutonVirements->setObjectName(QStringLiteral("boutonVirements"));
+    m_boutonVirements->setToolTip(tr("Déplacer de l'argent d'un compte à un autre"));
+    m_boutonVirements->setVisible(false);
     m_table->setColumnCount(3);
     m_table->setHorizontalHeaderLabels({tr("Nom"), tr("Type"), tr("Solde")});
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
@@ -38,6 +45,7 @@ PageComptes::PageComptes(CompteService *comptes,
 
     QHBoxLayout *barre = new QHBoxLayout;
     barre->addWidget(m_boutonAjouter);
+    barre->addWidget(m_boutonVirements);
     barre->addStretch();
     barre->addWidget(m_boutonMonter);
     barre->addWidget(m_boutonDescendre);
@@ -64,6 +72,26 @@ PageComptes::PageComptes(CompteService *comptes,
     rafraichir();
 }
 
+void PageComptes::activerVirements(VirementService *virements)
+{
+    m_virements = virements;
+    m_boutonVirements->setVisible(m_virements != nullptr);
+    if (m_virements) {
+        connect(m_boutonVirements, &QPushButton::clicked, this, &PageComptes::ouvrirVirements,
+                Qt::UniqueConnection);
+    }
+}
+
+void PageComptes::ouvrirVirements()
+{
+    if (!m_virements) {
+        return;
+    }
+    DialogueVirements dialogue(m_virements, m_comptes, m_transactions, this);
+    dialogue.exec();
+    rafraichir();
+}
+
 QString PageComptes::titre() const
 {
     return tr("Comptes");
@@ -73,23 +101,28 @@ void PageComptes::rafraichir()
 {
     const int selection = idSelectionne();
 
-    const QVector<ComptePtr> liste = m_comptes->comptes();
-    m_table->setRowCount(liste.size());
+    // Les soldes lisent aussi les virements : une erreur de base ne doit pas sortir de la page.
+    try {
+        const QVector<ComptePtr> liste = m_comptes->comptes();
+        m_table->setRowCount(liste.size());
 
-    for (int ligne = 0; ligne < liste.size(); ++ligne) {
-        const ComptePtr &compte = liste.at(ligne);
+        for (int ligne = 0; ligne < liste.size(); ++ligne) {
+            const ComptePtr &compte = liste.at(ligne);
 
-        QTableWidgetItem *itemNom = new QTableWidgetItem(compte->nom());
-        itemNom->setData(Qt::UserRole, compte->id());
-        m_table->setItem(ligne, 0, itemNom);
+            QTableWidgetItem *itemNom = new QTableWidgetItem(compte->nom());
+            itemNom->setData(Qt::UserRole, compte->id());
+            m_table->setItem(ligne, 0, itemNom);
 
-        m_table->setItem(ligne, 1,
-                         new QTableWidgetItem(Compte::libelleType(compte->type())));
+            m_table->setItem(ligne, 1,
+                             new QTableWidgetItem(Compte::libelleType(compte->type())));
 
-        QTableWidgetItem *itemSolde = new QTableWidgetItem(
-            tr("%1 FCFA").arg(m_transactions->solde(compte->id())));
-        itemSolde->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
-        m_table->setItem(ligne, 2, itemSolde);
+            QTableWidgetItem *itemSolde = new QTableWidgetItem(
+                tr("%1 FCFA").arg(m_transactions->solde(compte->id())));
+            itemSolde->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            m_table->setItem(ligne, 2, itemSolde);
+        }
+    } catch (const CashfloodException &exception) {
+        QMessageBox::warning(this, tr("Lecture impossible"), QString::fromStdString(exception.what()));
     }
 
     selectionnerId(selection);
@@ -142,17 +175,36 @@ void PageComptes::modifierCompte()
 void PageComptes::supprimerCompte()
 {
     const int id = idSelectionne();
-    ComptePtr compte = m_comptes->compte(id);
-    if (!compte) {
+    ComptePtr compte;
+    int liees = 0;
+    int virements = 0;
+    try {
+        compte = m_comptes->compte(id);
+        if (!compte) {
+            return;
+        }
+        liees = m_transactions->transactionsDuCompte(id).size();
+        if (m_virements) {
+            for (const VirementPtr &virement : m_virements->virements()) {
+                if (virement && (virement->compteSource() == id || virement->compteDestination() == id)) {
+                    ++virements;
+                }
+            }
+        }
+    } catch (const CashfloodException &exception) {
+        QMessageBox::warning(this, tr("Suppression impossible"), QString::fromStdString(exception.what()));
         return;
     }
 
-    const int liees = m_transactions->transactionsDuCompte(id).size();
-
-    QString message = tr("Supprimer definitivement le compte \"%1\" ?").arg(compte->nom());
+    QString message = tr("Supprimer définitivement le compte « %1 » ?").arg(compte->nom());
     if (liees > 0) {
-        message += tr("\n\n%1 transaction(s) seront egalement supprimees.").arg(liees);
+        message += tr("\n\n%1 transaction(s) seront également supprimée(s).").arg(liees);
     }
+    if (virements > 0) {
+        message += tr("\n%1 virement(s) avec ce compte seront annulé(s).").arg(virements);
+    }
+    message += tr("\nLes opérations récurrentes et les objectifs d'épargne rattachés à ce compte "
+                  "seront aussi supprimés.");
 
     // Boutons ecrits a la main : les boutons standard (Yes / No) de Qt
     // s'affichent en anglais tant qu'aucun traducteur n'est charge.
@@ -170,10 +222,13 @@ void PageComptes::supprimerCompte()
         return;
     }
 
-    // Suppression en cascade : les transactions partent avec le compte,
-    // sinon elles resteraient rattachees a un compte inexistant.
-    m_transactions->supprimerDuCompte(id);
-    m_comptes->supprimer(id);
+    // Une seule requete : la base supprime en cascade (ON DELETE CASCADE) transactions,
+    // virements, recurrences et objectifs du compte. Tout part, ou rien.
+    try {
+        m_comptes->supprimer(id);
+    } catch (const CashfloodException &exception) {
+        QMessageBox::warning(this, tr("Suppression impossible"), QString::fromStdString(exception.what()));
+    }
     rafraichir();
 }
 

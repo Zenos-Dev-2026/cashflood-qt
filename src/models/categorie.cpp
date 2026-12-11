@@ -82,7 +82,7 @@ bool Categorie::estValide(QString *erreur) const
 
 QString Categorie::description() const
 {
-    return QObject::tr("Categorie %1 (%2)").arg(m_nom, natureVersTexte(m_nature));
+    return QObject::tr("Catégorie %1 (%2)").arg(m_nom, natureVersTexte(m_nature));
 }
 
 bool Categorie::accepte(const Transaction &transaction) const
@@ -98,7 +98,7 @@ QString Categorie::natureVersTexte(NatureCategorie nature)
     if (nature == NatureCategorie::Revenu) {
         return QObject::tr("Revenu");
     }
-    return QObject::tr("Depense");
+    return QObject::tr("Dépense");
 }
 
 NatureCategorie Categorie::texteVersNature(const QString &texte, bool *ok)

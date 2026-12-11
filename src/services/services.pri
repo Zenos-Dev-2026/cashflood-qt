@@ -5,12 +5,26 @@
 #   SOURCES += $$PWD/compte.cpp
 
 SOURCES += \
+    $$PWD/codepinservice.cpp \
     $$PWD/compteservice.cpp \
-    $$PWD/transactionservice.cpp
+    $$PWD/recurrenceservice.cpp \
+    $$PWD/sauvegardeservice.cpp \
+    $$PWD/transactionservice.cpp \
+    $$PWD/virementservice.cpp \
+    $$PWD/objectifservice.cpp \
+    $$PWD/cataloguedevises.cpp \
+    $$PWD/convertisseurdevises.cpp
 
 HEADERS += \
+    $$PWD/codepinservice.h \
     $$PWD/compteservice.h \
-    $$PWD/transactionservice.h
+    $$PWD/recurrenceservice.h \
+    $$PWD/sauvegardeservice.h \
+    $$PWD/transactionservice.h \
+    $$PWD/virementservice.h \
+    $$PWD/objectifservice.h \
+    $$PWD/cataloguedevises.h \
+    $$PWD/convertisseurdevises.h
 
 # Partie C — services catégories et budgets
 INCLUDEPATH += \

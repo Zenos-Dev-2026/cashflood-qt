@@ -1,7 +1,9 @@
 #include "pagetableaudebord.h"
 
 #include "cartebudget.h"
+#include "ui/widgets/carteindicateur.h"
 #include "exceptions.h"
+#include "ui/theme/thememanager.h"
 
 #include <QAbstractAxis>
 #include <QBarCategoryAxis>
@@ -11,8 +13,10 @@
 #include <QChartView>
 #include <QColor>
 #include <QDate>
+#include <QHBoxLayout>
 #include <QHash>
 #include <QLayoutItem>
+#include <QLegend>
 #include <QLocale>
 #include <QMessageBox>
 #include <QPainter>
@@ -50,7 +54,10 @@ PageTableauDeBord::PageTableauDeBord(BudgetService *budgets,
     : PageBase(parent),
       m_serviceBudgets(budgets),
       m_serviceCategories(categories),
-      m_resume(new QLabel(this)),
+      m_carteRevenus(new CarteIndicateur(tr("Revenus du mois"), tr("FCFA"), this)),
+      m_carteDepenses(new CarteIndicateur(tr("Dépenses du mois"), tr("FCFA"), this)),
+      m_carteSolde(new CarteIndicateur(tr("Solde du mois"), tr("FCFA"), this)),
+      m_carteBudgets(new CarteIndicateur(tr("Budgets en alerte"), QString(), this)),
       m_onglets(new QTabWidget(this)),
       m_vueCamembert(new VueGraphique(this)),
       m_vueBudgets(new VueGraphique(this)),
@@ -70,11 +77,28 @@ PageTableauDeBord::PageTableauDeBord(BudgetService *budgets,
     m_defilement->setWidgetResizable(true);
     m_defilement->setWidget(m_conteneurCartes);
 
+    // Ligne d'indicateurs : le premier regard sur la page.
+    auto *indicateurs = new QHBoxLayout();
+    indicateurs->setSpacing(16);
+    indicateurs->addWidget(m_carteRevenus);
+    indicateurs->addWidget(m_carteDepenses);
+    indicateurs->addWidget(m_carteSolde);
+    indicateurs->addWidget(m_carteBudgets);
+    m_carteDepenses->definirAccent(CarteIndicateur::Accent::Pine);
+
     auto *principal = new QVBoxLayout(this);
-    principal->addWidget(m_resume);
+    principal->setContentsMargins(0, 0, 0, 0);
+    principal->setSpacing(14);
+    principal->addLayout(indicateurs);
     principal->addWidget(m_onglets, 2);
-    principal->addWidget(new QLabel(tr("Detail des budgets"), this));
+    auto *titreDetail = new QLabel(tr("Détail des budgets"), this);
+    titreDetail->setObjectName(QStringLiteral("titreSection"));
+    principal->addWidget(titreDetail);
     principal->addWidget(m_defilement, 1);
+
+    // Les graphiques sont dessines en code : ils suivent le theme a chaque changement.
+    connect(&ThemeManager::instance(), &ThemeManager::themeChange,
+            this, [this](Theme) { rafraichir(); });
 
     if (m_serviceBudgets) {
         connect(m_serviceBudgets, &BudgetService::donneesModifiees,
@@ -96,7 +120,12 @@ void PageTableauDeBord::rafraichir()
 {
     try {
         qint64 total = 0;
+        qint64 revenus = 0;
+        int nombreDepenses = 0;
+        int nombreRevenus = 0;
         int budgetsDepasses = 0;
+        int budgetsEnAlerte = 0;
+        int nombreBudgets = 0;
 
         if (m_serviceCategories) {
             FiltreTransaction filtre;
@@ -104,27 +133,82 @@ void PageTableauDeBord::rafraichir()
             filtre.setDateDebut(QDate(aujourdhui.year(), aujourdhui.month(), 1));
             filtre.setDateFin(QDate(aujourdhui.year(), aujourdhui.month(),
                                     aujourdhui.daysInMonth()));
-            filtre.setType(TypeTransaction::Depense);
             const QVector<std::shared_ptr<Transaction> > transactions =
                 m_serviceCategories->transactions(filtre);
             for (const std::shared_ptr<Transaction> &transaction : transactions) {
-                if (transaction) {
+                if (!transaction) {
+                    continue;
+                }
+                if (transaction->type() == TypeTransaction::Depense) {
                     total += transaction->montant();
+                    ++nombreDepenses;
+                } else {
+                    revenus += transaction->montant();
+                    ++nombreRevenus;
                 }
             }
         }
 
         if (m_serviceBudgets) {
             for (const BudgetService::Suivi &suivi : m_serviceBudgets->suivi()) {
+                ++nombreBudgets;
                 if (suivi.etat() == EtatBudget::Depasse) {
                     ++budgetsDepasses;
+                } else if (suivi.etat() == EtatBudget::Alerte) {
+                    ++budgetsEnAlerte;
                 }
             }
         }
 
-        m_resume->setText(tr("Depenses du mois : %1 | Budgets depasses : %2")
-                              .arg(QLocale().toString(total))
-                              .arg(budgetsDepasses));
+        // Mois precedent, pour situer chaque chiffre : « ▲ 12 % par rapport a novembre ».
+        qint64 revenusAvant = 0;
+        qint64 depensesAvant = 0;
+        const QDate debutMois(QDate::currentDate().year(), QDate::currentDate().month(), 1);
+        const QDate debutAvant = debutMois.addMonths(-1);
+        if (m_serviceCategories) {
+            FiltreTransaction filtreAvant;
+            filtreAvant.setDateDebut(debutAvant);
+            filtreAvant.setDateFin(debutMois.addDays(-1));
+            for (const std::shared_ptr<Transaction> &transaction :
+                 m_serviceCategories->transactions(filtreAvant)) {
+                if (transaction && transaction->type() == TypeTransaction::Depense) {
+                    depensesAvant += transaction->montant();
+                } else if (transaction) {
+                    revenusAvant += transaction->montant();
+                }
+            }
+        }
+        const QString moisAvant = QLocale(QLocale::French).monthName(debutAvant.month());
+        const auto evolution = [&moisAvant](qint64 maintenant, qint64 avant, int nombre,
+                                            const QString &unite) {
+            if (avant <= 0) {
+                return tr("%1 %2 · rien en %3").arg(nombre).arg(unite, moisAvant);
+            }
+            const double ecart = 100.0 * static_cast<double>(maintenant - avant)
+                                 / static_cast<double>(avant);
+            const QString fleche = ecart >= 0 ? QStringLiteral("▲") : QStringLiteral("▼");
+            return tr("%1 %2 % par rapport à %3")
+                .arg(fleche).arg(qAbs(qRound64(ecart))).arg(moisAvant);
+        };
+
+        const qint64 solde = revenus - total;
+        m_carteRevenus->definirValeur(revenus);
+        m_carteRevenus->definirDetail(evolution(revenus, revenusAvant, nombreRevenus,
+                                                tr("entrée(s)")));
+        m_carteDepenses->definirValeur(total);
+        m_carteDepenses->definirDetail(evolution(total, depensesAvant, nombreDepenses,
+                                                 tr("sortie(s)")));
+        m_carteSolde->definirValeur(solde);
+        m_carteSolde->definirDetail(solde >= 0 ? tr("Vous épargnez ce mois-ci")
+                                               : tr("Vos dépenses dépassent vos revenus"));
+        m_carteSolde->definirAccent(solde >= 0 ? CarteIndicateur::Accent::Neon
+                                               : CarteIndicateur::Accent::Danger);
+        m_carteBudgets->definirValeur(budgetsDepasses + budgetsEnAlerte);
+        m_carteBudgets->definirDetail(tr("%1 dépassé(s) sur %2 budget(s)")
+                                          .arg(budgetsDepasses).arg(nombreBudgets));
+        m_carteBudgets->definirAccent(budgetsDepasses > 0 ? CarteIndicateur::Accent::Danger
+                                      : budgetsEnAlerte > 0 ? CarteIndicateur::Accent::Alerte
+                                                            : CarteIndicateur::Accent::Neon);
 
         rafraichirCamembert();
         rafraichirBudgets();
@@ -170,17 +254,22 @@ void PageTableauDeBord::rafraichirCamembert()
         }
     }
 
-    for (auto it = totaux.constBegin(); it != totaux.constEnd(); ++it) {
+    const QVector<QColor> palette = ThemeManager::instance().paletteGraphiques();
+    int rang = 0;
+    for (auto it = totaux.constBegin(); it != totaux.constEnd(); ++it, ++rang) {
         PieSlice *tranche = series->append(noms.value(it.key(), tr("Sans categorie")),
                                            static_cast<qreal>(it.value()));
         tranche->setLabelVisible(totaux.size() <= 8);
+        tranche->setLabelColor(ThemeManager::instance().couleurTexte());
         const QColor couleur = couleurs.value(it.key());
-        if (couleur.isValid()) {
-            tranche->setColor(couleur);
-        }
+        // Couleur de la categorie si elle en a une, sinon palette aux couleurs de Qt.
+        tranche->setColor(couleur.isValid() ? couleur : palette.at(rang % palette.size()));
     }
 
+    chart->setTitle(totaux.isEmpty() ? tr("Aucune depense ce mois-ci")
+                                     : tr("Depenses du mois par categorie"));
     chart->addSeries(series);
+    habillerGraphique(m_vueCamembert);
 }
 
 void PageTableauDeBord::rafraichirBudgets()
@@ -207,9 +296,8 @@ void PageTableauDeBord::rafraichirBudgets()
             }
         }
     }
-    if (depotDepasse) {
-        consommation->setColor(QColor(QStringLiteral("#c62828")));
-    }
+    consommation->setColor(depotDepasse ? QColor(QStringLiteral("#c62828"))
+                                        : QColor(ThemeManager::NEON));
 
     series->append(consommation);
     Chart *chart = m_vueBudgets->chart();
@@ -231,6 +319,25 @@ void PageTableauDeBord::rafraichirBudgets()
     axeY->setTitleText(tr("% du plafond"));
     chart->addAxis(axeY, Qt::AlignLeft);
     series->attachAxis(axeY);
+    habillerGraphique(m_vueBudgets);
+}
+
+void PageTableauDeBord::habillerGraphique(VueGraphique *vue)
+{
+    const ThemeManager &theme = ThemeManager::instance();
+    Chart *chart = vue->chart();
+    chart->setBackgroundBrush(theme.couleurSurface());
+    chart->setTitleBrush(theme.couleurTexte());
+    chart->legend()->setLabelColor(theme.couleurTexte());
+    vue->setBackgroundBrush(theme.couleurSurface());
+
+    const QList<AbstractAxis *> axes = chart->axes();
+    for (AbstractAxis *axe : axes) {
+        axe->setLabelsColor(theme.couleurTexte());
+        axe->setTitleBrush(theme.couleurTexte());
+        axe->setGridLineColor(theme.couleurGrille());
+        axe->setLinePenColor(theme.couleurGrille());
+    }
 }
 
 void PageTableauDeBord::rafraichirCartes()

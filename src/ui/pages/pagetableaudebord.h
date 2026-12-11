@@ -26,6 +26,7 @@ using VueGraphique = QtCharts::QChartView;
 #endif
 
 class CarteBudget;
+class CarteIndicateur;
 
 /**
  * @brief Bonus de la partie C : tableau de bord.
@@ -56,9 +57,15 @@ private:
     /** @brief Reconstruit la liste des cartes de budget. */
     void rafraichirCartes();
 
+    /** @brief Applique les couleurs du theme courant (fond, textes, axes) a un graphique. */
+    void habillerGraphique(VueGraphique *vue);
+
     BudgetService *m_serviceBudgets;
     CategorieService *m_serviceCategories;
-    QLabel *m_resume;
+    CarteIndicateur *m_carteRevenus;
+    CarteIndicateur *m_carteDepenses;
+    CarteIndicateur *m_carteSolde;
+    CarteIndicateur *m_carteBudgets;
     QTabWidget *m_onglets;
     VueGraphique *m_vueCamembert;
     VueGraphique *m_vueBudgets;

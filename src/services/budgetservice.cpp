@@ -55,7 +55,7 @@ QVector<std::shared_ptr<Budget> > BudgetService::budgets() const
 std::shared_ptr<Budget> BudgetService::budget(int id) const
 {
     if (!m_depotBudgets) {
-        throw EntiteIntrouvableException(QObject::tr("Depot de budgets indisponible."));
+        throw EntiteIntrouvableException(QObject::tr("Dépôt de budgets indisponible."));
     }
     const std::shared_ptr<Budget> resultat = m_depotBudgets->trouverParId(id);
     if (!resultat) {
@@ -67,7 +67,7 @@ std::shared_ptr<Budget> BudgetService::budget(int id) const
 void BudgetService::ajouter(Budget &budget)
 {
     if (!m_depotBudgets) {
-        throw ValidationException(QObject::tr("Depot de budgets indisponible."));
+        throw ValidationException(QObject::tr("Dépôt de budgets indisponible."));
     }
     QString erreur;
     if (!budget.estValide(&erreur)) {
@@ -81,7 +81,7 @@ void BudgetService::ajouter(Budget &budget)
 void BudgetService::modifier(Budget &budget)
 {
     if (!m_depotBudgets) {
-        throw ValidationException(QObject::tr("Depot de budgets indisponible."));
+        throw ValidationException(QObject::tr("Dépôt de budgets indisponible."));
     }
     if (budget.id() <= 0 || !m_depotBudgets->trouverParId(budget.id())) {
         throw EntiteIntrouvableException(
@@ -157,7 +157,7 @@ void BudgetService::verifierUnicite(const Budget &budget) const
         if (autre && autre->id() != budget.id()
             && autre->nom().compare(budget.nom(), Qt::CaseInsensitive) == 0) {
             throw ValidationException(
-                QObject::tr("Un budget porte deja le nom « %1 ».").arg(budget.nom()));
+                QObject::tr("Un budget porte déjà le nom « %1 ».").arg(budget.nom()));
         }
     }
 }

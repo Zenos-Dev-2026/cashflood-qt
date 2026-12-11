@@ -18,6 +18,7 @@ include(src/models/models.pri)
 include(src/data/data.pri)
 include(src/services/services.pri)
 include(src/export/export.pri)
+include(src/bourse/bourse.pri)
 include(src/ui/ui.pri)
 include(src/bonus_c.pri)
 

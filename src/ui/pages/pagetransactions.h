@@ -33,10 +33,18 @@ public:
     void rafraichir() override;
     QString titre() const override;
 
+signals:
+    /** @brief Emis apres un ajout, une modification, une suppression ou un import. */
+    void transactionsModifiees();
+
 private slots:
     void ajouterTransaction();
     void modifierTransaction();
     void supprimerTransaction();
+    /** @brief Exporte les transactions affichees (filtre compris) en CSV, JSON ou XML. */
+    void exporterTransactions();
+    /** @brief Importe des transactions depuis un CSV, apres validation de tout le fichier. */
+    void importerTransactions();
     void mettreAJourBoutons();
     /** @brief Recoit le filtre du panneau de recherche et met la table a jour. */
     void appliquerFiltre(const FiltreTransaction &filtre);
@@ -59,6 +67,9 @@ private:
     QPushButton *m_boutonAjouter;
     QPushButton *m_boutonModifier;
     QPushButton *m_boutonSupprimer;
+    QPushButton *m_boutonFiltres;
+    QPushButton *m_boutonExporter;
+    QPushButton *m_boutonImporter;
 };
 
 #endif // PAGETRANSACTIONS_H
