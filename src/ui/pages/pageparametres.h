@@ -4,13 +4,17 @@
 #include "services/codepinservice.h"
 #include "ui/pagebase.h"
 
+#include <QVector>
+
 class ConstructeurRapport;
 class ConvertisseurDevises;
 class TransactionService;
 class QComboBox;
 class QDateEdit;
+class QGridLayout;
 class QLabel;
 class QPushButton;
+class QResizeEvent;
 class SauvegardeService;
 
 /**
@@ -59,7 +63,13 @@ private slots:
     /** @brief Retire le code PIN apres confirmation du code actuel. */
     void desactiverCodePin();
 
+protected:
+    /** @brief Passe a une seule colonne quand la fenetre est etroite. */
+    void resizeEvent(QResizeEvent *evenement) override;
+
 private:
+    /** @brief Range les groupes sur une ou deux colonnes. */
+    void disposerGroupes(int colonnes);
     QWidget *construireGroupeRapport();
     QWidget *construireGroupeSauvegarde();
     QWidget *construireGroupeApparence();
@@ -90,6 +100,11 @@ private:
     QLabel *m_etatPin;
     QPushButton *m_boutonPin;
     QPushButton *m_boutonRetirerPin;
+    QGridLayout *m_grille = nullptr;
+    /** @brief Groupes ranges deux par deux, puis ceux qui occupent toute la largeur. */
+    QVector<QWidget *> m_groupes;
+    QVector<QWidget *> m_groupesLargeur;
+    int m_colonnes = 0;
 };
 
 #endif // PAGEPARAMETRES_H

@@ -11,7 +11,9 @@
 #include "services/compteservice.h"
 #include "services/transactionservice.h"
 #include "ui/dialogs/dialoguetransaction.h"
+#include "ui/widgets/messagetablevide.h"
 #include "ui/widgets/panneaurecherche.h"
+#include "ui/theme/thememanager.h"
 
 #include <QAbstractItemView>
 #include <QFileDialog>
@@ -25,13 +27,6 @@
 #include <QPushButton>
 #include <QTableWidget>
 #include <QVBoxLayout>
-
-namespace {
-
-const QColor COULEUR_REVENU(0, 120, 0);
-const QColor COULEUR_DEPENSE(180, 0, 0);
-
-} // namespace
 
 PageTransactions::PageTransactions(CompteService *comptes,
                                    TransactionService *transactions,
@@ -49,7 +44,7 @@ PageTransactions::PageTransactions(CompteService *comptes,
     , m_boutonSupprimer(new QPushButton(tr("Supprimer"), this))
 {
     m_table->setColumnCount(6);
-    m_table->setHorizontalHeaderLabels({tr("Date"), tr("Libelle"), tr("Compte"),
+    m_table->setHorizontalHeaderLabels({tr("Date"), tr("Libellé"), tr("Compte"),
                                         tr("Catégorie"), tr("Type"), tr("Montant")});
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
@@ -90,11 +85,13 @@ PageTransactions::PageTransactions(CompteService *comptes,
     barre->addWidget(m_boutonSupprimer);
 
     QVBoxLayout *principal = new QVBoxLayout(this);
+    principal->setContentsMargins(0, 0, 0, 0);
     principal->addLayout(barre);
     principal->addWidget(m_recherche);
     principal->addWidget(m_messageFiltre);
     principal->addWidget(m_table);
 
+    MessageTableVide::installer(m_table, QString());
     m_messageFiltre->setObjectName(QStringLiteral("messageErreur"));
     m_messageFiltre->hide();
 
@@ -290,12 +287,20 @@ void PageTransactions::remplirTable()
     }
 
     QVector<TransactionPtr> liste;
-    for (const TransactionPtr &transaction : m_transactions->transactions()) {
+    const QVector<TransactionPtr> toutes = m_transactions->transactions();
+    for (const TransactionPtr &transaction : toutes) {
         if (m_filtre.estVide() || m_filtre.correspond(*transaction)) {
             liste.append(transaction);
         }
     }
     m_table->setRowCount(liste.size());
+    MessageTableVide::definirMessage(
+        m_table, toutes.isEmpty()
+                     ? tr("Aucune transaction pour l'instant.\nAjoutez une dépense ou un revenu "
+                          "avec « Ajouter », ou reprenez un relevé avec « Importer ».")
+                     : tr("Aucune transaction ne correspond aux filtres."));
+    const QColor couleurRevenu = ThemeManager::instance().couleurRevenu();
+    const QColor couleurDepense = ThemeManager::instance().couleurDanger();
 
     for (int ligne = 0; ligne < liste.size(); ++ligne) {
         const TransactionPtr &transaction = liste.at(ligne);
@@ -325,7 +330,7 @@ void PageTransactions::remplirTable()
         QTableWidgetItem *itemMontant =
             new QTableWidgetItem(tr("%1 FCFA").arg(impact));
         itemMontant->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
-        itemMontant->setForeground(impact < 0 ? COULEUR_DEPENSE : COULEUR_REVENU);
+        itemMontant->setForeground(impact < 0 ? couleurDepense : couleurRevenu);
         m_table->setItem(ligne, 5, itemMontant);
     }
 

@@ -20,6 +20,8 @@ CarteIndicateur::CarteIndicateur(const QString &titre, const QString &suffixe, Q
     m_titre->setObjectName(QStringLiteral("titreIndicateur"));
     m_valeur->setObjectName(QStringLiteral("valeurIndicateur"));
     m_detail->setObjectName(QStringLiteral("detailIndicateur"));
+    // Sur une fenetre etroite, le detail passe a la ligne au lieu d'etre coupe.
+    m_detail->setWordWrap(true);
     setMinimumHeight(118);
 
     auto *disposition = new QVBoxLayout(this);

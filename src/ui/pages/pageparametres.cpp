@@ -92,25 +92,19 @@ PageParametres::PageParametres(const ConstructeurRapport *constructeur,
 {
     // Deux colonnes dans une zone defilante : la page reste lisible sur un petit ecran.
     auto *contenu = new QWidget(this);
-    auto *grille = new QGridLayout(contenu);
-    grille->setContentsMargins(0, 0, 6, 0);
-    grille->setHorizontalSpacing(16);
-    grille->setVerticalSpacing(4);
-    grille->addWidget(construireGroupeRapport(), 0, 0);
-    grille->addWidget(construireGroupeSauvegarde(), 0, 1);
-    grille->addWidget(construireGroupeApparence(), 1, 0);
-    grille->addWidget(construireGroupeDevises(), 1, 1);
-    grille->addWidget(construireGroupeSecurite(), 2, 0);
-    grille->addWidget(construireGroupeRaccourcis(), 2, 1);
-    grille->addWidget(construireGroupeReinitialisation(), 3, 0, 1, 2);
+    m_grille = new QGridLayout(contenu);
+    m_grille->setContentsMargins(0, 0, 6, 0);
+    m_grille->setHorizontalSpacing(16);
+    m_grille->setVerticalSpacing(4);
+    m_groupes = {construireGroupeRapport(), construireGroupeSauvegarde(),
+                 construireGroupeApparence(), construireGroupeDevises(),
+                 construireGroupeSecurite(), construireGroupeRaccourcis()};
     auto *apropos = new QLabel(
         tr("<b>Ca$hfl00d</b> — gestion de finances personnelles<br>"
            "C++ / Qt %1, base SQLite intégrée").arg(QString::fromLatin1(qVersion())),
         contenu);
-    grille->addWidget(apropos, 4, 0, 1, 2);
-    grille->setColumnStretch(0, 1);
-    grille->setColumnStretch(1, 1);
-    grille->setRowStretch(5, 1);
+    m_groupesLargeur = {construireGroupeReinitialisation(), apropos};
+    disposerGroupes(2);
 
     auto *defilement = new QScrollArea(this);
     defilement->setObjectName(QStringLiteral("defilementParametres"));
@@ -125,6 +119,41 @@ PageParametres::PageParametres(const ConstructeurRapport *constructeur,
     afficherDerniereSauvegarde();
     afficherEtatCodePin();
     afficherPatrimoine();
+}
+
+void PageParametres::resizeEvent(QResizeEvent *evenement)
+{
+    PageBase::resizeEvent(evenement);
+    // En dessous de cette largeur, deux colonnes ecrasent les boutons et les listes.
+    disposerGroupes(width() >= 820 ? 2 : 1);
+}
+
+void PageParametres::disposerGroupes(int colonnes)
+{
+    if (!m_grille || colonnes == m_colonnes) {
+        return;
+    }
+    m_colonnes = colonnes;
+    for (QWidget *groupe : m_groupes + m_groupesLargeur) {
+        m_grille->removeWidget(groupe);
+    }
+    int ligne = 0;
+    for (int i = 0; i < m_groupes.size(); ++i) {
+        m_grille->addWidget(m_groupes.at(i), ligne, i % colonnes);
+        if (i % colonnes == colonnes - 1) {
+            ++ligne;
+        }
+    }
+    ligne += (m_groupes.size() % colonnes) ? 1 : 0;
+    for (QWidget *groupe : m_groupesLargeur) {
+        m_grille->addWidget(groupe, ligne++, 0, 1, colonnes);
+    }
+    for (int ligneVide = 0; ligneVide <= ligne + m_groupes.size(); ++ligneVide) {
+        m_grille->setRowStretch(ligneVide, 0);
+    }
+    m_grille->setRowStretch(ligne, 1);
+    m_grille->setColumnStretch(0, 1);
+    m_grille->setColumnStretch(1, colonnes == 2 ? 1 : 0);
 }
 
 QWidget *PageParametres::construireGroupeDevises()
@@ -195,7 +224,9 @@ QWidget *PageParametres::construireGroupeSecurite()
     auto *groupe = new QGroupBox(tr("Sécurité"), this);
     groupe->setObjectName(QStringLiteral("groupeSecurite"));
     m_etatPin = explication(QString(), groupe);
-    m_boutonPin = boutonPrincipal(QString(), QStringLiteral("boutonCodePin"), groupe);
+    // Bouton secondaire : un seul bouton Neon par page (le rapport PDF).
+    m_boutonPin = new QPushButton(groupe);
+    m_boutonPin->setObjectName(QStringLiteral("boutonCodePin"));
     m_boutonRetirerPin = new QPushButton(tr("Désactiver"), groupe);
     connect(m_boutonPin, &QPushButton::clicked, this, &PageParametres::changerCodePin);
     connect(m_boutonRetirerPin, &QPushButton::clicked, this, &PageParametres::desactiverCodePin);
@@ -208,6 +239,7 @@ QWidget *PageParametres::construireGroupeSecurite()
     auto *disposition = new QVBoxLayout(groupe);
     disposition->addWidget(m_etatPin);
     disposition->addLayout(ligne);
+    disposition->addStretch();
     return groupe;
 }
 
@@ -295,7 +327,8 @@ QWidget *PageParametres::construireGroupeSauvegarde()
     m_derniereSauvegarde = new QLabel(groupe);
     m_derniereSauvegarde->setObjectName(QStringLiteral("detailIndicateur"));
 
-    auto *sauvegarde = boutonPrincipal(tr("Sauvegarder…"), QStringLiteral("boutonSauvegarde"), groupe);
+    auto *sauvegarde = new QPushButton(tr("Sauvegarder…"), groupe);
+    sauvegarde->setObjectName(QStringLiteral("boutonSauvegarde"));
     sauvegarde->setToolTip(tr("Ctrl+S"));
     auto *restauration = new QPushButton(tr("Restaurer…"), groupe);
     restauration->setObjectName(QStringLiteral("boutonRestauration"));
@@ -343,8 +376,8 @@ QWidget *PageParametres::construireGroupeRaccourcis()
     // Aide-memoire des raccourcis clavier (installes par MainWindow).
     auto *groupe = new QGroupBox(tr("Raccourcis clavier"), this);
     auto *raccourcis = new QLabel(
-        tr("<table cellspacing='4'>"
-           "<tr><td><b>Ctrl+1 … Ctrl+9</b></td><td>Aller à une page</td></tr>"
+        tr("<table cellspacing='4' cellpadding='2'>"
+           "<tr><td style='padding-right:16px'><b>Ctrl+1 … Ctrl+9</b></td><td>Aller à une page</td></tr>"
            "<tr><td><b>Ctrl+N</b></td><td>Ajouter sur la page affichée</td></tr>"
            "<tr><td><b>Ctrl+F</b></td><td>Filtrer les transactions</td></tr>"
            "<tr><td><b>Ctrl+E / Ctrl+I</b></td><td>Exporter / importer des transactions</td></tr>"
@@ -352,8 +385,10 @@ QWidget *PageParametres::construireGroupeRaccourcis()
            "<tr><td><b>Ctrl+S</b></td><td>Sauvegarder les données</td></tr>"
            "<tr><td><b>F1</b></td><td>Visite guidée</td></tr></table>"),
         groupe);
+    raccourcis->setTextFormat(Qt::RichText);
     auto *disposition = new QVBoxLayout(groupe);
     disposition->addWidget(raccourcis);
+    disposition->addStretch();
     return groupe;
 }
 

@@ -8,6 +8,7 @@
 #include "services/compteservice.h"
 #include "services/recurrenceservice.h"
 #include "ui/dialogs/dialoguerecurrence.h"
+#include "ui/theme/thememanager.h"
 #include "ui/widgets/carteindicateur.h"
 
 #include <QAbstractItemView>
@@ -150,7 +151,8 @@ void PageRecurrences::rafraichir()
     m_carteSorties->definirDetail(tr("charges fixes, ramenées au mois"));
     m_carteReste->definirDetail(tr("%1 opération(s) active(s)").arg(actives));
 
-    const QColor gris(0x8A, 0x9A, 0x9C);
+    const ThemeManager &theme = ThemeManager::instance();
+    const QColor gris = theme.couleurTexteDoux();
     m_table->setRowCount(liste.size());
     for (int ligne = 0; ligne < liste.size(); ++ligne) {
         const RecurrencePtr &recurrence = liste.at(ligne);
@@ -171,7 +173,7 @@ void PageRecurrences::rafraichir()
         auto *montant = new QTableWidgetItem(
             (revenu ? QStringLiteral("+ ") : QStringLiteral("- ")) + montantTexte(recurrence->montant()));
         montant->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
-        montant->setForeground(QBrush(revenu ? QColor(0x1E, 0x8E, 0x5A) : QColor(0xC6, 0x28, 0x28)));
+        montant->setForeground(QBrush(revenu ? theme.couleurRevenu() : theme.couleurDanger()));
 
         QVector<QTableWidgetItem *> cellules{
             libelle,

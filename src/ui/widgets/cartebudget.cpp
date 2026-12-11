@@ -1,5 +1,7 @@
 #include "cartebudget.h"
 
+#include "ui/theme/thememanager.h"
+
 #include <QHBoxLayout>
 #include <QLocale>
 #include <QVBoxLayout>
@@ -33,13 +35,12 @@ void CarteBudget::afficher(const Budget &budget, qint64 depense)
                                         QLocale().toString(budget.plafond())));
 
     const EtatBudget etat = budget.etat(depense);
-    QString couleur;
+    const ThemeManager &theme = ThemeManager::instance();
+    QString couleur = ThemeManager::NEON;
     if (etat == EtatBudget::Depasse) {
-        couleur = QStringLiteral("#c62828");
+        couleur = theme.couleurDanger().name();
     } else if (etat == EtatBudget::Alerte) {
-        couleur = QStringLiteral("#ef6c00");
-    } else {
-        couleur = QStringLiteral("#2CDE85");
+        couleur = theme.couleurAlerte().name();
     }
     m_barre->setStyleSheet(QStringLiteral("QProgressBar::chunk { background-color: %1; }")
                                .arg(couleur));

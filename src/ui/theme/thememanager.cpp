@@ -8,6 +8,7 @@
 #include <QPalette>
 #include <QPushButton>
 #include <QTableView>
+#include <QtMath>
 #include <QSettings>
 #include <QStyleFactory>
 
@@ -102,6 +103,41 @@ QColor ThemeManager::couleurTexte() const
 QColor ThemeManager::couleurGrille() const
 {
     return QColor(m_theme == Theme::Sombre ? "#12505A" : "#D6E0E1");
+}
+
+QColor ThemeManager::couleurTexteDoux() const
+{
+    return QColor(m_theme == Theme::Sombre ? "#93AFB3" : "#5B6E72");
+}
+
+QColor ThemeManager::couleurRevenu() const
+{
+    // Clair : vert fonce (5,4:1 sur blanc) ; sombre : Neon (8:1 sur la surface).
+    return QColor(m_theme == Theme::Sombre ? NEON : QStringLiteral("#18794E"));
+}
+
+QColor ThemeManager::couleurDanger() const
+{
+    // Memes valeurs que « danger » dans tools/generer_themes.py.
+    return QColor(m_theme == Theme::Sombre ? "#FF7B72" : "#B42318");
+}
+
+QColor ThemeManager::couleurAlerte() const
+{
+    // Meme valeur que ALERTE dans tools/generer_themes.py et le rapport PDF.
+    return QColor("#E68A00");
+}
+
+QColor ThemeManager::couleurTexteSur(const QColor &fond)
+{
+    // Luminance relative (WCAG) : le blanc n'atteint 4,5:1 que sur un fond assez sombre,
+    // sinon on prend le texte fonce du theme clair (Neon, orange, rouge pastel).
+    const auto canal = [](qreal c) {
+        return c <= 0.03928 ? c / 12.92 : qPow((c + 0.055) / 1.055, 2.4);
+    };
+    const qreal luminance = 0.2126 * canal(fond.redF()) + 0.7152 * canal(fond.greenF())
+                            + 0.0722 * canal(fond.blueF());
+    return luminance <= 0.18 ? QColor(Qt::white) : QColor(QStringLiteral("#14262A"));
 }
 
 QVector<QColor> ThemeManager::paletteGraphiques() const
