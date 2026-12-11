@@ -44,7 +44,7 @@ make            # mingw32-make sous Windows
 
 La base `cashflood.db` est créée automatiquement au premier lancement dans le dossier de données de l'application (`QStandardPaths::AppDataLocation`). Elle n'est jamais versionnée.
 
-Le module **Qt Charts** (tableau de bord) est désactivé dans `Cashflood.pro` tant qu'il n'a pas été vérifié sur toutes les machines.
+Le module **Qt Charts** (tableau de bord) est activé automatiquement par `src/bonus_c.pri` s'il est installé ; sinon la page Tableau de bord est simplement absente et le reste de l'application compile normalement.
 
 ## Architecture
 

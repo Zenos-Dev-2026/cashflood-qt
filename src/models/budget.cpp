@@ -7,7 +7,7 @@
 namespace {
 
 constexpr int LONGUEUR_MAX_NOM = 60;
-constexpr double SEUIL_ALERTE = 0.8;
+constexpr qint64 POURCENT_ALERTE = 80;   // alerte a partir de 80 % du plafond
 
 } // namespace
 
@@ -213,11 +213,15 @@ double Budget::taux(qint64 depense) const
 
 EtatBudget Budget::etat(qint64 depense) const
 {
-    const double tauxConsommation = taux(depense);
-    if (tauxConsommation >= 1.0) {
+    // Comparaison en entiers : avec des doubles, 800 / 1000 peut valoir un peu
+    // moins que 0,8 (precision etendue en compilation Release 32 bits).
+    if (m_plafond <= 0 || depense <= 0) {
+        return EtatBudget::Ok;
+    }
+    if (depense >= m_plafond) {
         return EtatBudget::Depasse;
     }
-    if (tauxConsommation >= SEUIL_ALERTE) {
+    if (depense * 100 >= m_plafond * POURCENT_ALERTE) {
         return EtatBudget::Alerte;
     }
     return EtatBudget::Ok;

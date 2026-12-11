@@ -4,7 +4,7 @@
 #include "models/transaction.h"
 
 /**
- * @brief Une sortie d'argent : courses, transport, achat de bonbons...
+ * @brief Une sortie d'argent : courses, transport, loyer, factures...
  *
  * impactSur() renvoie un montant negatif pour le compte concerne.
  */
