@@ -68,12 +68,18 @@ PageTableauDeBord::PageTableauDeBord(BudgetService *budgets,
 {
     m_vueCamembert->setRenderHint(QPainter::Antialiasing);
     m_vueBudgets->setRenderHint(QPainter::Antialiasing);
-    m_vueCamembert->chart()->setTitle(tr("Depenses du mois par categorie"));
+    m_vueCamembert->chart()->setTitle(tr("Dépenses du mois par catégorie"));
     m_vueBudgets->chart()->setTitle(tr("Consommation des budgets"));
 
-    m_onglets->addTab(m_vueCamembert, tr("Depenses"));
+    m_onglets->addTab(m_vueCamembert, tr("Dépenses"));
     m_onglets->addTab(m_vueBudgets, tr("Budgets"));
 
+    m_aucunBudget = new QLabel(tr("Aucun budget à suivre.\nCréez-en un dans la page Budgets "
+                                  "pour voir ici sa consommation."),
+                               m_conteneurCartes);
+    m_aucunBudget->setObjectName(QStringLiteral("detailIndicateur"));
+    m_aucunBudget->setAlignment(Qt::AlignCenter);
+    m_aucunBudget->setWordWrap(true);
     m_defilement->setWidgetResizable(true);
     m_defilement->setWidget(m_conteneurCartes);
 
@@ -266,8 +272,8 @@ void PageTableauDeBord::rafraichirCamembert()
         tranche->setColor(couleur.isValid() ? couleur : palette.at(rang % palette.size()));
     }
 
-    chart->setTitle(totaux.isEmpty() ? tr("Aucune depense ce mois-ci")
-                                     : tr("Depenses du mois par categorie"));
+    chart->setTitle(totaux.isEmpty() ? tr("Aucune dépense ce mois-ci")
+                                     : tr("Dépenses du mois par catégorie"));
     chart->addSeries(series);
     habillerGraphique(m_vueCamembert);
 }
@@ -296,7 +302,7 @@ void PageTableauDeBord::rafraichirBudgets()
             }
         }
     }
-    consommation->setColor(depotDepasse ? QColor(QStringLiteral("#c62828"))
+    consommation->setColor(depotDepasse ? ThemeManager::instance().couleurDanger()
                                         : QColor(ThemeManager::NEON));
 
     series->append(consommation);
@@ -353,6 +359,10 @@ void PageTableauDeBord::rafraichirCartes()
         return;
     }
     const QVector<std::shared_ptr<Budget> > liste = m_serviceBudgets->budgets();
+    m_aucunBudget->setVisible(liste.isEmpty());
+    if (liste.isEmpty()) {
+        m_dispositionCartes->addWidget(m_aucunBudget);
+    }
     for (const std::shared_ptr<Budget> &budgetItem : liste) {
         if (!budgetItem) {
             continue;

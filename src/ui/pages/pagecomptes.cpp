@@ -7,6 +7,7 @@
 #include "services/virementservice.h"
 #include "ui/dialogs/dialoguecompte.h"
 #include "ui/dialogs/dialoguevirements.h"
+#include "ui/widgets/messagetablevide.h"
 
 #include <QAbstractItemView>
 #include <QHBoxLayout>
@@ -55,6 +56,9 @@ PageComptes::PageComptes(CompteService *comptes,
     QVBoxLayout *principal = new QVBoxLayout(this);
     principal->addLayout(barre);
     principal->addWidget(m_table);
+    MessageTableVide::installer(
+        m_table, tr("Aucun compte pour l'instant.\nCréez votre premier compte (courant, épargne, "
+                    "espèces…) avec « Ajouter » : vos transactions s'y rattacheront."));
 
     connect(m_boutonAjouter, &QPushButton::clicked,
             this, &PageComptes::ajouterCompte);

@@ -77,7 +77,8 @@ HEADERS += \
     $$PWD/pages/pagebudgets.h \
     $$PWD/pages/pagecategories.h \
     $$PWD/widgets/cartebudget.h \
-    $$PWD/widgets/panneaurecherche.h
+    $$PWD/widgets/panneaurecherche.h \
+    $$PWD/widgets/messagetablevide.h
 
 SOURCES += \
     $$PWD/dialogs/dialoguebudget.cpp \
@@ -85,6 +86,7 @@ SOURCES += \
     $$PWD/pages/pagebudgets.cpp \
     $$PWD/pages/pagecategories.cpp \
     $$PWD/widgets/cartebudget.cpp \
-    $$PWD/widgets/panneaurecherche.cpp
+    $$PWD/widgets/panneaurecherche.cpp \
+    $$PWD/widgets/messagetablevide.cpp
 
 # Bonus C : tableau de bord Qt Charts, inclus par Cashflood.pro via src/bonus_c.pri

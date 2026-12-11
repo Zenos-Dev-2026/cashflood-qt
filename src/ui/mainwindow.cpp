@@ -45,6 +45,7 @@
 #include <QStringList>
 #include <QLabel>
 #include <QLocale>
+#include <QLayout>
 #include <QListWidget>
 #include <QPropertyAnimation>
 #include <QKeySequence>
@@ -174,6 +175,17 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(m_navigation, &QListWidget::currentRowChanged,
             this, &MainWindow::afficherPage);
+    // Un lecteur d'ecran (UI Automation) selectionne l'element sans changer la ligne
+    // courante : on aligne la ligne courante sur la selection pour changer de page.
+    connect(m_navigation, &QListWidget::itemSelectionChanged, this, [this] {
+        const QList<QListWidgetItem *> choisis = m_navigation->selectedItems();
+        if (!choisis.isEmpty()) {
+            const int ligne = m_navigation->row(choisis.first());
+            if (ligne != m_navigation->currentRow()) {
+                m_navigation->setCurrentRow(ligne);
+            }
+        }
+    });
     m_navigation->setCurrentRow(0);
 
     construireVisite(tableauDeBord, comptes, transactions, categories, budgets, recurrences,
@@ -567,6 +579,10 @@ void MainWindow::animerApparition(QWidget *page)
 void MainWindow::ajouterPage(PageBase *page, IconesNavigation::Forme icone)
 {
     ThemeManager::harmoniser(page);
+    // Meme alignement pour toutes les pages : c'est la zone de contenu qui porte les marges.
+    if (QLayout *disposition = page->layout()) {
+        disposition->setContentsMargins(0, 0, 0, 0);
+    }
     m_pages.append(page);
     m_pile->addWidget(page);
     m_navigation->addItem(new QListWidgetItem(IconesNavigation::creer(icone), page->titre()));

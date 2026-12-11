@@ -55,6 +55,19 @@ public:
     QColor couleurSurface() const;
     QColor couleurTexte() const;
     QColor couleurGrille() const;
+    /** @brief Texte secondaire (elements inactifs, messages discrets). */
+    QColor couleurTexteDoux() const;
+
+    /**
+     * @brief Couleurs d'etat, communes a toutes les pages et lisibles (WCAG AA, 4,5:1)
+     * sur les surfaces du theme courant : montants positifs, montants negatifs et
+     * depassements, alertes de budget.
+     */
+    QColor couleurRevenu() const;
+    QColor couleurDanger() const;
+    QColor couleurAlerte() const;
+    /** @brief Texte lisible pose sur un aplat de couleur (badge, barre). */
+    static QColor couleurTexteSur(const QColor &fond);
     /** @brief Suite de couleurs pour les series de graphiques, ouverte par le Neon de Qt. */
     QVector<QColor> paletteGraphiques() const;
 

@@ -73,6 +73,8 @@ private:
     QWidget *m_conteneurCartes;
     QVBoxLayout *m_dispositionCartes;
     QVector<CarteBudget *> m_cartes;
+    /** @brief Message affiche a la place des cartes quand aucun budget n'existe. */
+    QLabel *m_aucunBudget = nullptr;
 };
 
 #endif // PAGETABLEAUDEBORD_H

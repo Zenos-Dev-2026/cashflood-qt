@@ -1,6 +1,8 @@
 #include "pagebudgets.h"
 
 #include "dialoguebudget.h"
+#include "ui/theme/thememanager.h"
+#include "ui/widgets/messagetablevide.h"
 #include "exceptions.h"
 
 #include <QBrush>
@@ -63,6 +65,10 @@ PageBudgets::PageBudgets(BudgetService *service,
     auto *principal = new QVBoxLayout(this);
     principal->addLayout(actions);
     principal->addWidget(m_tableau);
+    MessageTableVide::installer(
+        m_tableau, tr("Aucun budget pour l'instant.\nFixez un plafond de dépenses pour une ou "
+                      "plusieurs catégories avec « Ajouter » : Ca$hfl00d vous prévient quand il "
+                      "approche."));
 
     if (m_service) {
         connect(m_service, &BudgetService::donneesModifiees, this, &PageBudgets::rafraichir);
@@ -100,20 +106,17 @@ void PageBudgets::rafraichir()
             auto *nom = new QTableWidgetItem(budget.nom());
             nom->setData(Qt::UserRole, budget.id());
 
-            QString couleur;
+            const ThemeManager &theme = ThemeManager::instance();
+            QColor couleur(ThemeManager::NEON);
             if (etat == EtatBudget::Depasse) {
-                couleur = QStringLiteral("#c62828");
+                couleur = theme.couleurDanger();
             } else if (etat == EtatBudget::Alerte) {
-                couleur = QStringLiteral("#ef6c00");
-            } else {
-                couleur = QStringLiteral("#2CDE85");
+                couleur = theme.couleurAlerte();
             }
             auto *etatItem = new QTableWidgetItem(Budget::etatVersTexte(etat));
-            etatItem->setBackground(QBrush(QColor(couleur)));
-            // Texte Pine sur le vert Neon, blanc sur l'orange et le rouge.
-            etatItem->setForeground(QBrush(QColor(etat == EtatBudget::Ok
-                                                      ? QStringLiteral("#00414A")
-                                                      : QStringLiteral("#FFFFFF"))));
+            etatItem->setBackground(QBrush(couleur));
+            // Texte fonce ou blanc selon l'aplat : toujours au moins 4,5:1.
+            etatItem->setForeground(QBrush(ThemeManager::couleurTexteSur(couleur)));
 
             m_tableau->setItem(i, COLONNE_NOM, nom);
             m_tableau->setItem(i, COLONNE_PERIODE,
@@ -131,7 +134,7 @@ void PageBudgets::rafraichir()
             barre->setValue(qMin(pourcentage, 100));
             barre->setFormat(QStringLiteral("%1 %").arg(pourcentage));
             barre->setStyleSheet(QStringLiteral("QProgressBar::chunk { background-color: %1; }")
-                                     .arg(couleur));
+                                     .arg(couleur.name()));
             m_tableau->setIndexWidget(m_tableau->model()->index(i, COLONNE_BARRE), barre);
         }
     } catch (const CashfloodException &erreur) {

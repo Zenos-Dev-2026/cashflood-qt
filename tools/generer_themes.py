@@ -2,11 +2,17 @@
 
 Palette de marque Qt (qt.io/brand/development/brand-colors) :
     Neon #2CDE85 et Pine #00414A, couleurs dominantes ; aplats unis, pas de dégradés.
-Usage : python tools/generer_themes.py
+Usage : python tools/generer_themes.py  (sans Python : node tools/generer_themes.mjs)
 """
 from pathlib import Path
 
 NEON, PINE = "#2CDE85", "#00414A"
+# Orange d'alerte commun (budgets, cartes, rapport PDF) : voir aussi ThemeManager::couleurAlerte().
+ALERTE = "#E68A00"
+
+# Échelle d'arrondis, à respecter partout : indicateurs (cases, poignées) 4 px,
+# contrôles (boutons, champs, onglets, navigation) 8 px, conteneurs (cartes, groupes,
+# tableaux, zones) 12 px, barres de progression en pilule.
 
 THEMES = {
     "clair": dict(
@@ -15,6 +21,7 @@ THEMES = {
         lateraleSurvol="#0B525C", entete="#E6EFEF", enteteTexte=PINE, selection="#D4F7E6",
         selectionTexte=PINE, survol="#EEFBF4", titre=PINE, desactive="#A9B6B8",
         danger="#B42318", dangerFond="#FDECEA", accentPine=PINE, barreFond="#E3EAEB", scrollPoignee="#B7C9CB",
+        focus=PINE, focusSurAccent=PINE, alerte=ALERTE,
     ),
     "sombre": dict(
         fond="#00262B", surface="#00323A", surfaceAlt="#002D34", texte="#E3F1F1", texteDoux="#93AFB3",
@@ -22,6 +29,7 @@ THEMES = {
         lateraleSurvol="#003A42", entete="#003E47", enteteTexte="#E3F1F1", selection="#0E5A4A",
         selectionTexte="#FFFFFF", survol="#003F48", titre=NEON, desactive="#4E6E73",
         danger="#FF7B72", dangerFond="#3A1C1C", accentPine="#5FA8B0", barreFond="#003E47", scrollPoignee="#1D6570",
+        focus=NEON, focusSurAccent="#E3F1F1", alerte=ALERTE,
     ),
 }
 
@@ -103,13 +111,13 @@ QFrame#carteIndicateur {{
     background-color: {surface};
     border: 1px solid {bordure};
     border-top: 4px solid {NEON};
-    border-radius: 14px;
+    border-radius: 12px;
 }}
 QFrame#carteIndicateur[accent="pine"] {{
     border-top: 4px solid {accentPine};
 }}
 QFrame#carteIndicateur[accent="alerte"] {{
-    border-top: 4px solid #EF8C00;
+    border-top: 4px solid {alerte};
 }}
 QFrame#carteIndicateur[accent="danger"] {{
     border-top: 4px solid {danger};
@@ -142,7 +150,7 @@ QLabel#detailIndicateur {{
 QFrame#bulleVisite {{
     background-color: {surface};
     border: 2px solid {NEON};
-    border-radius: 16px;
+    border-radius: 12px;
 }}
 QLabel#etapeVisite {{
     color: {titre};
@@ -168,7 +176,6 @@ QPushButton#boutonPasserVisite {{
     background: transparent;
     border: none;
     color: {texteDoux};
-    min-width: 0;
     padding: 7px 4px;
 }}
 QPushButton#boutonPasserVisite:hover {{
@@ -197,7 +204,6 @@ QPushButton {{
     border-radius: 8px;
     padding: 7px 16px;
     min-height: 18px;
-    min-width: 64px;
 }}
 QPushButton:hover {{
     border-color: {NEON};
@@ -217,7 +223,6 @@ QPushButton:default {{
     border: 1px solid {NEON};
     font-weight: 700;
     padding: 7px 20px;
-    min-width: 84px;
 }}
 QPushButton:default:hover {{
     background-color: #25C877;
@@ -236,6 +241,19 @@ QPushButton#boutonPrincipal:hover, QPushButton[role="principal"]:hover {{
 }}
 QPushButton#boutonPrincipal:pressed, QPushButton[role="principal"]:pressed {{
     background-color: #1FAF67;
+}}
+/* Focus clavier : bordure de 2 px (le rembourrage perd 1 px pour ne rien décaler). */
+QPushButton:focus {{
+    border: 2px solid {focus};
+    padding: 6px 15px;
+}}
+QPushButton:default:focus {{
+    border: 2px solid {focusSurAccent};
+    padding: 6px 19px;
+}}
+QPushButton#boutonPrincipal:focus, QPushButton[role="principal"]:focus {{
+    border: 2px solid {focusSurAccent};
+    padding: 7px 19px;
 }}
 QPushButton#boutonSuppression {{
     color: {danger};
@@ -259,6 +277,10 @@ QPushButton#boutonDanger {{
     border: 1px solid {danger};
     font-weight: 700;
 }}
+QPushButton#boutonSuppression:focus, QPushButton#boutonDanger:focus {{
+    border: 2px solid {focus};
+    padding: 6px 15px;
+}}
 QPushButton#boutonDanger:hover {{
     background-color: {danger};
     color: #FFFFFF;
@@ -269,14 +291,15 @@ QLineEdit, QComboBox, QDateEdit, QSpinBox, QDoubleSpinBox, QTextEdit, QPlainText
     background-color: {surface};
     color: {texte};
     border: 1px solid {bordureForte};
-    border-radius: 6px;
+    border-radius: 8px;
     padding: 5px 8px;
     selection-background-color: {NEON};
     selection-color: {PINE};
 }}
 QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus,
 QTextEdit:focus, QPlainTextEdit:focus {{
-    border: 1px solid {NEON};
+    border: 2px solid {focus};
+    padding: 4px 7px;
 }}
 QLineEdit:disabled, QComboBox:disabled, QDateEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {{
     color: {desactive};
@@ -289,7 +312,35 @@ QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {{
 }}
 QComboBox::drop-down, QDateEdit::drop-down {{
     border: none;
+    width: 24px;
+}}
+QComboBox::down-arrow, QDateEdit::down-arrow {{
+    image: url(:/icones/chevron_bas_{nom}.png);
+    width: 12px;
+    height: 8px;
+}}
+QComboBox::down-arrow:disabled, QDateEdit::down-arrow:disabled {{
+    image: none;
+}}
+QDateEdit::up-button, QDateEdit::down-button {{
+    subcontrol-origin: border;
     width: 22px;
+    border: none;
+    background: transparent;
+}}
+QDateEdit::up-button {{
+    subcontrol-position: top right;
+}}
+QDateEdit::down-button {{
+    subcontrol-position: bottom right;
+}}
+QDateEdit::up-arrow {{
+    image: url(:/icones/chevron_haut_{nom}.png);
+    width: 10px;
+    height: 7px;
+}}
+QDateEdit::up-button:hover, QDateEdit::down-button:hover {{
+    background-color: {survol};
 }}
 QComboBox QAbstractItemView {{
     background-color: {surface};
@@ -333,7 +384,7 @@ QTableView, QTableWidget, QListView, QListWidget, QTreeView {{
     alternate-background-color: {surfaceAlt};
     color: {texte};
     border: 1px solid {bordure};
-    border-radius: 8px;
+    border-radius: 12px;
     gridline-color: {bordure};
     selection-background-color: {selection};
     selection-color: {selectionTexte};
@@ -371,7 +422,7 @@ QTableCornerButton::section {{
 QTabWidget::pane {{
     background-color: {surface};
     border: 1px solid {bordure};
-    border-radius: 10px;
+    border-radius: 12px;
     top: -1px;
 }}
 QTabBar::tab {{
@@ -387,7 +438,6 @@ QTabBar::tab {{
 QTabBar::tab:selected {{
     background-color: {surface};
     color: {titre};
-    font-weight: 700;
     border-bottom: 2px solid {NEON};
 }}
 QTabBar::tab:hover:!selected {{
@@ -397,7 +447,7 @@ QTabBar::tab:hover:!selected {{
 QScrollArea {{
     background: transparent;
     border: 1px solid {bordure};
-    border-radius: 10px;
+    border-radius: 12px;
 }}
 QScrollArea > QWidget > QWidget {{
     background: transparent;
@@ -410,7 +460,7 @@ QScrollArea#defilementParametres {{
 QGroupBox {{
     background-color: {surface};
     border: 1px solid {bordure};
-    border-radius: 10px;
+    border-radius: 12px;
     margin-top: 16px;
     padding: 14px 10px 10px 10px;
     font-weight: 700;
@@ -424,19 +474,19 @@ QGroupBox::title {{
 QFrame#carteBudget, QWidget#carteBudget {{
     background-color: {surface};
     border: 1px solid {bordure};
-    border-radius: 10px;
+    border-radius: 12px;
 }}
 QProgressBar {{
     background-color: {barreFond};
     color: {texte};
     border: none;
-    border-radius: 6px;
+    border-radius: 7px;
     text-align: center;
     min-height: 14px;
 }}
 QProgressBar::chunk {{
     background-color: {NEON};
-    border-radius: 6px;
+    border-radius: 7px;
 }}
 
 /* ---------- Messages ---------- */

@@ -2,5 +2,9 @@
     <qresource prefix="/">
         <file>styles/clair.qss</file>
         <file>styles/sombre.qss</file>
+        <file>icones/chevron_bas_clair.png</file>
+        <file>icones/chevron_haut_clair.png</file>
+        <file>icones/chevron_bas_sombre.png</file>
+        <file>icones/chevron_haut_sombre.png</file>
     </qresource>
 </RCC>

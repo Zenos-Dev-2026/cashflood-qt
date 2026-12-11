@@ -24,9 +24,10 @@ namespace {
 // Couleurs de marque de Qt, reprises de l'interface.
 const QString NEON = QStringLiteral("#2CDE85");
 const QString PINE = QStringLiteral("#00414A");
-const QString VERT = QStringLiteral("#1E8E5A");
+// Memes couleurs d'etat que l'application (ThemeManager, theme clair).
+const QString VERT = QStringLiteral("#18794E");
 const QString ORANGE = QStringLiteral("#E68A00");
-const QString ROUGE = QStringLiteral("#C62828");
+const QString ROUGE = QStringLiteral("#B42318");
 const QString GRIS = QStringLiteral("#5F7377");
 const QString FOND = QStringLiteral("#F2F7F7");
 const QString FOND_LIGNE = QStringLiteral("#F7FAFA");
